@@ -4,7 +4,8 @@
 # Usage: collect.sh SINCE UNTIL
 #   SINCE and UNTIL are dates in YYYY-MM-DD form. Both days are included.
 #
-# Needs: gh (signed in with read access to the safedep repositories) and jq.
+# Needs: gh (signed in with read access to the safedep repositories) and jq. The script
+# calls only the REST API (gh api), so it works where GitHub GraphQL is not available.
 #
 # The script prints raw material only. It does not decide what is user-facing.
 # The skill (SKILL.md) owns that decision.
@@ -37,11 +38,11 @@ echo "## SafeDep Cloud: merged pull requests"
 for repo in "${cloud_repos[@]}"; do
   echo
   echo "### ${repo}"
-  base="$(gh repo view "${owner}/${repo}" --json defaultBranchRef --jq .defaultBranchRef.name)"
-  gh pr list --repo "${owner}/${repo}" --base "${base}" --state merged \
-    --search "merged:${since}..${until}" --limit 300 \
-    --json number,title,mergedAt,labels \
-    --jq 'sort_by(.mergedAt) | .[] | "- #\(.number) \(.mergedAt[0:10]) \(.title)\(if (.labels | length) > 0 then " [" + ([.labels[].name] | join(", ")) + "]" else "" end)"'
+  base="$(gh api "repos/${owner}/${repo}" --jq .default_branch)"
+  gh api --paginate -X GET search/issues \
+    -f q="repo:${owner}/${repo} is:pr is:merged base:${base} merged:${since}..${until}" \
+    -f per_page=100 --jq '.items[]' |
+    jq -rs 'sort_by(.pull_request.merged_at) | .[] | "- #\(.number) \(.pull_request.merged_at[0:10]) \(.title)\(if (.labels | length) > 0 then " [" + ([.labels[].name] | join(", ")) + "]" else "" end)"'
   echo "- last commit on ${base} in the period: $(gh api "repos/${owner}/${repo}/commits?sha=${base}&until=${to}&per_page=1" --jq '.[0].sha[0:7]')"
 done
 
@@ -60,8 +61,9 @@ for entry in "${released_repos[@]}"; do
   esac
 
   # Oldest first, so each release compares with the one before it.
-  releases="$(gh release list --repo "${owner}/${repo}" --limit 200 \
-    --json tagName,publishedAt,isPrerelease --jq "${filter} | sort_by(.publishedAt)")"
+  releases="$(gh api --paginate "repos/${owner}/${repo}/releases?per_page=100" \
+    --jq '.[] | {tagName: .tag_name, publishedAt: .published_at, isPrerelease: .prerelease}' |
+    jq -s "${filter} | sort_by(.publishedAt)")"
 
   in_period="$(jq -r --arg from "${from}" --arg to "${to}" \
     '.[] | select(.publishedAt >= $from and .publishedAt <= $to) | .tagName' <<<"${releases}")"

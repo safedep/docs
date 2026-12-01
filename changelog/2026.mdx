@@ -7,6 +7,49 @@ rss: true
 
 SafeDep is open core. The open source tools [PMG](/package-security/pmg/overview), [vet](/governance/vet/overview) and [Gryph](/ai-security/gryph-overview) are the core. [SafeDep Cloud](/governance/cloud/overview) is the intelligence layer that makes them work: it gives the tools real-time threat intelligence about [malicious packages](/concepts/malicious-package), and it runs them across a team. Each entry covers half a month and lists the open source releases first. A release heading links to its full release notes.
 
+<Update label="2026-11-30" description="November 16 to 30, 2026" tags={["Open Source", "SafeDep Cloud", "PMG", "vet", "Cloud Policy", "Access", "Endpoint Hub", "Threat Intel", "SafeDep CLI"]}>
+
+{/* sources: pmg@v0.37.0 vet@v2.0.0-alpha.20261129080659 cli@v0.12.0 control-tower@3a752a0 app.safedep.io@d9da66b malysis@0e449f0 */}
+
+## Open Source
+
+### PMG [v0.35.0](https://github.com/safedep/pmg/releases/tag/v0.35.0), [v0.36.0](https://github.com/safedep/pmg/releases/tag/v0.36.0), [v0.36.1](https://github.com/safedep/pmg/releases/tag/v0.36.1), [v0.37.0](https://github.com/safedep/pmg/releases/tag/v0.37.0)
+
+- **New:** PMG applies the cloud policy of your SafeDep Cloud tenant: its package rules and its dependency cooldown. It also blocks the packages in a local `blocked_packages` list. `cloud.policy` is on by default when `cloud.enabled` is on. See [Apply the Cloud Policy in PMG](/package-security/pmg/cloud-policy).
+- **New:** The GitHub Action connects to SafeDep Cloud through GitHub OIDC, with no API key. Give the job `id-token: write`, set `tenant-id` and remove `api-key`. See [Connect GitHub Actions Without an API Key](/governance/cloud/github-actions-without-api-key).
+- **New:** The PMG image has `pmg-entrypoint.sh` for self-hosted CI runners in Kubernetes. The containers of a job get the PMG CA through `pmg-runc`. See [PMG on Self-Hosted CI Runners in Kubernetes](/package-security/pmg/kubernetes-ci-runners).
+
+### vet v2 alphas of November [16](https://github.com/safedep/vet/releases/tag/v2.0.0-alpha.20261116085839), [24](https://github.com/safedep/vet/releases/tag/v2.0.0-alpha.20261124143912), [26](https://github.com/safedep/vet/releases/tag/v2.0.0-alpha.20261126165315) and [29](https://github.com/safedep/vet/releases/tag/v2.0.0-alpha.20261129080659)
+
+- **New:** In a CI job, vet uses the workload identity of the job when `SAFEDEP_TENANT_ID` is set and `SAFEDEP_API_KEY` is not. The vet GitHub Action sets this up from its `tenant-id` input.
+- **Improved:** `vet endpoint audit` checks the MCP config of every AI agent that it finds.
+- **Breaking:** vet rejects a plugin key that it does not read, and names the closest key. To fix a config, remove the key or correct its name.
+
+## SafeDep Cloud
+
+### Cloud Policy
+
+- **New:** Cloud Policy has pages in the web app. Edit the settings as a draft, preview and publish them, set overrides and labels on endpoints and projects, and read the decisions and the audit log. Needs the Team or Enterprise plan. See [Cloud Policy](/governance/cloud/policy/overview).
+- **Deprecated:** Malicious package exclusions. Create a trust entry in Cloud Policy instead. You can still edit and delete an exclusion that exists. See [Move from Malicious Package Exclusions](/governance/cloud/policy/trust-a-package#move-from-malicious-package-exclusions).
+
+### Access
+
+- **New:** Workload identity. A CI job calls SafeDep Cloud with a short-lived credential from its GitHub OIDC token, so your CI secrets hold no SafeDep API key. An Owner or an Admin creates the trust rule with `safedep workload rule create`. Needs the Team or Enterprise plan. See [Connect GitHub Actions Without an API Key](/governance/cloud/github-actions-without-api-key).
+
+### Endpoint Hub
+
+- **New:** Endpoint Hub names the container behind a PMG proxy client. Needs PMG v0.35.0 or later. See [Package Guard](/governance/cloud/endpoint-hub/package-guard).
+
+### Threat Intel
+
+- **Fixed:** When SafeDep verifies a whole package as malicious, every release of the package is flagged. An older release no longer shows as safe or as a suggested upgrade.
+
+### SafeDep CLI [v0.12.0](https://github.com/safedep/cli/releases/tag/v0.12.0)
+
+- **New:** `safedep project scan create` scans a branch or a tag with `--branch`, `--tag` or `--ref`.
+
+</Update>
+
 <Update label="2026-11-15" description="November 1 to 15, 2026" tags={["Open Source", "SafeDep Cloud", "PMG", "vet", "Cloud Policy", "Endpoint Hub", "Threat Intel", "Web app", "SafeDep CLI"]}>
 
 {/* sources: pmg@v0.34.0 vet@v2.0.0-alpha.20261104152357 cli@v0.11.0 control-tower@c564038 app.safedep.io@b266476 malysis@f6531da */}

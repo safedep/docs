@@ -20,7 +20,7 @@ Two product lines. Every entry lists Open Source first, because it is the core.
 | Open Source | PMG | `safedep/pmg` | A stable GitHub release (not `-edge`) is published |
 | Open Source | vet v2 | `safedep/vet`, branch `v2` | A `v2.0.0-alpha.*` (later beta or stable) release is published. v1 is out of scope |
 | Open Source | Gryph | `safedep/gryph` | A GitHub release is published |
-| SafeDep Cloud | Cloud Policy, Endpoint Hub, Threat Intel, Web app | `safedep/control-tower`, `safedep/app.safedep.io`, `safedep/malysis` | The pull request is merged into `main` |
+| SafeDep Cloud | Cloud Policy, Access, Endpoint Hub, Threat Intel, Web app | `safedep/control-tower`, `safedep/app.safedep.io`, `safedep/malysis` | The pull request is merged into `main` |
 | SafeDep Cloud | SafeDep CLI | `safedep/cli` | A GitHub release is published |
 
 Rules for the scope:
@@ -61,7 +61,8 @@ never change it after you publish it. A period with no user-facing change gets n
 1. **Find the period.** Read the newest `<Update label>` in the page of the current year. The next period is
    the half month after it. Stop if that period has not ended yet, unless the user asks for a
    partial entry. To backfill, do each period in order, oldest first.
-2. **Collect.** Run `scripts/collect.sh SINCE UNTIL` from this skill folder. It prints the merged
+2. **Collect.** Run `scripts/collect.sh SINCE UNTIL` from this skill folder. It calls only the
+   GitHub REST API (`gh api`), so it works where GitHub GraphQL is refused. It prints the merged
    pull requests of the Cloud repositories and, for each release in the period, the commits since
    the release before it. Read the sources comment of the previous entry to confirm that nothing
    falls in a gap.
@@ -105,13 +106,14 @@ never change it after you publish it. A period with no user-facing change gets n
 ```
 
 - **Tags:** `Open Source` and `SafeDep Cloud` for each product line in the entry, then one tag for
-  each section: `PMG`, `vet`, `Gryph`, `Cloud Policy`, `Endpoint Hub`, `Threat Intel`, `Web app`,
-  `SafeDep CLI`.
+  each section: `PMG`, `vet`, `Gryph`, `Cloud Policy`, `Access`, `Endpoint Hub`, `Threat Intel`,
+  `Web app`, `SafeDep CLI`.
   Use no other tags.
 - **Sources comment:** the last tag or commit that the entry covers in each repository. The next
   run starts after it.
-- **Section order:** PMG, vet v2, Gryph, then Cloud Policy, Endpoint Hub, Threat Intel, Web app,
-  SafeDep CLI.
+- **Section order:** PMG, vet v2, Gryph, then Cloud Policy, Access, Endpoint Hub, Threat Intel,
+  Web app, SafeDep CLI. Access holds the platform features for sign-in, roles and workload
+  identity, also when a CLI command sets them up.
   Leave out a section with no change.
 - **Section heading of a tool:** the tool and each release in the period. Each version links to
   its GitHub release, as `### PMG [v0.30.0](…), [v0.31.0](…)`. The link lets the entry leave out
