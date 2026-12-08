@@ -36,6 +36,17 @@ cloud:
 
 To edit your own config file, run `pmg config edit`. On a machine with a [managed config file](/package-security/pmg/system-install#configuration), set the keys in that file. The config file does not hold the SafeDep Cloud keys. Run `pmg cloud login`, or set the `SAFEDEP_API_KEY` and `SAFEDEP_TENANT_ID` environment variables.
 
+## Allow the download host
+
+PMG downloads the bundle file over HTTPS from these hosts:
+
+```text
+bd98ca8aaa76cf91731e9ee2f5e89cb7.r2.cloudflarestorage.com
+*.bd98ca8aaa76cf91731e9ee2f5e89cb7.r2.cloudflarestorage.com
+```
+
+If a firewall, a proxy or a Kubernetes egress rule limits outbound connections, allow both hosts. If PMG cannot reach them, the download fails. PMG then keeps the bundle that it has.
+
 ## How PMG uses the bundle
 
 PMG looks up each package version in the bundle before the malware analysis:
