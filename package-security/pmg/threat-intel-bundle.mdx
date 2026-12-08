@@ -4,7 +4,7 @@ sidebarTitle: "Threat Intel Bundle"
 description: "Turn on the SafeDep Threat Intel bundle so that PMG blocks verified malware from a local copy, also when SafeDep Cloud is down or slow."
 ---
 
-PMG asks SafeDep for a malware verdict on each package over the network. If SafeDep Cloud is down or slow, this call can fail. The SafeDep Threat Intel bundle is a local copy of the packages that have a [verified malware verdict](/concepts/malicious-package#automated-and-verified-verdicts). PMG looks up each package in the bundle before the network call. To block a package in the bundle, PMG needs no call to SafeDep Cloud.
+PMG asks SafeDep for a malware verdict on each package over the network. Network errors or latency problems can fail this path. The SafeDep Threat Intel bundle is a local copy of the packages that have a [verified malware verdict](/concepts/malicious-package#automated-and-verified-verdicts). PMG looks up each package in the bundle before the network call. To block a package in the bundle, PMG needs no call to SafeDep Cloud.
 
 The bundle is off by default.
 
