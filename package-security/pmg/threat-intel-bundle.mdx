@@ -25,6 +25,17 @@ A new machine has no bundle until its first download. `pmg cloud sync` downloads
 
 PMG downloads the bundle only when `cloud.enabled` is `true`. PMG reads a bundle that is already on the machine also when `cloud.enabled` is `false`.
 
+To turn on the bundle in a config file, set these keys. `malysis_bundle_refresh_interval` is optional.
+
+```yaml
+cloud:
+  enabled: true
+  malysis_bundle: true
+  malysis_bundle_refresh_interval: 1h
+```
+
+To edit your own config file, run `pmg config edit`. On a machine with a [managed config file](/package-security/pmg/system-install#configuration), set the keys in that file. The config file does not hold the SafeDep Cloud keys. Run `pmg cloud login`, or set the `SAFEDEP_API_KEY` and `SAFEDEP_TENANT_ID` environment variables.
+
 ## How PMG uses the bundle
 
 PMG looks up each package version in the bundle before the malware analysis:
@@ -55,6 +66,22 @@ pmg cloud sync --require-malysis-bundle
 ```
 
 The command uses the bundle on the machine if the last refresh succeeded within the refresh interval. Otherwise it downloads the bundle. The command fails when PMG still has no readable bundle. If your plan does not include the bundle, the command shows a warning and does not fail.
+
+## Use the bundle in Kubernetes
+
+### ARC runner Pods
+
+On a runner from [PMG on Self-Hosted CI Runners in Kubernetes with ARC](/package-security/pmg/kubernetes-ci-runners), one PMG process runs in each runner Pod. To turn on the bundle, set `PMG_CLOUD_MALYSIS_BUNDLE` to `"true"` on the runner container. If you use [your own config file](/package-security/pmg/kubernetes-ci-runners#use-your-own-config-file), you can set `malysis_bundle: true` in its `cloud` section instead.
+
+PMG downloads the bundle only when SafeDep Cloud is on. Add the SafeDep Cloud keys to the runner Pod. With your own config file, also set `cloud.enabled: true`.
+
+PMG downloads the bundle while the Pod runs. A new Pod has no bundle until the first download completes. Until then, PMG checks each package over the network. A Pod that runs more than one job keeps the bundle and refreshes it.
+
+Do not add `pmg cloud sync --require-malysis-bundle` to a job step on these runners. The job steps do not have the SafeDep Cloud keys.
+
+### Other Kubernetes workloads
+
+On a workload from [PMG in Kubernetes](/package-security/pmg/kubernetes), the PMG shims run PMG for each package manager command. Set `PMG_CLOUD_MALYSIS_BUNDLE` to `"true"` next to `PMG_CLOUD_ENABLED`. In a Job or another short-lived Pod, run `pmg cloud sync --require-malysis-bundle` before the first install.
 
 ## Check the bundle
 

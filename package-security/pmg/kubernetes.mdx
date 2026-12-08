@@ -115,6 +115,8 @@ PMG can group all replicas of one workload under one endpoint. It can also attac
     Set `KUBE_WORKLOAD_NAME` to the workload name. Set `KUBE_WORKLOAD_KIND` to `Deployment`, `StatefulSet`, `DaemonSet`, `Job`, `CronJob`, `ReplicaSet`, or `Pod`.
 
     Kubernetes does not expose the owning workload through a Downward API field. The workload manifest must set these two values.
+
+    To turn on the [SafeDep Threat Intel bundle](/package-security/pmg/threat-intel-bundle#other-kubernetes-workloads), also set `PMG_CLOUD_MALYSIS_BUNDLE` to `"true"`.
   </Step>
 
   <Step title="Set the cluster name when needed">
