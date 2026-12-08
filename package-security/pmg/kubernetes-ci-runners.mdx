@@ -200,8 +200,6 @@ PMG checks the public registries, such as `registry.npmjs.org` and `pypi.org`, a
 
 PMG also does not route traffic that a job sends to a forward proxy on another port, such as 3128. To route it, add the port with `PMG_PROXY_SERVER_ENFORCE_PORTS`.
 
-To turn on the SafeDep Threat Intel bundle, see [Use the bundle in Kubernetes](/package-security/pmg/threat-intel-bundle#use-the-bundle-in-kubernetes).
-
 ### Change one setting
 
 Set a `PMG_*` environment variable on the runner container. For example, this variable adds the address of an internal service to the destinations that PMG does not route:
@@ -246,6 +244,26 @@ volumes:
 Mount only the file. Do not mount the directory, because PMG writes its CA files into `/etc/safedep/pmg/`. You can also add the file to the runner image at that path.
 
 With your own file, `pmg-entrypoint.sh` does not set `cloud.enabled` from the Secret. To use SafeDep Cloud, set `cloud.enabled: true` in your file.
+
+### Turn on the Threat Intel bundle
+
+With the [SafeDep Threat Intel bundle](/package-security/pmg/threat-intel-bundle), PMG blocks verified malware also when SafeDep Cloud is unavailable. The bundle needs SafeDep Cloud, so the Secret must hold both keys.
+
+Set this variable on the runner container:
+
+```yaml
+env:
+  - name: PMG_CLOUD_MALYSIS_BUNDLE
+    value: "true"
+```
+
+With your own config file, set `enabled: true` and `malysis_bundle: true` in its `cloud` section instead.
+
+PMG downloads the bundle while the Pod runs. A new Pod has no bundle until the first download completes. Until then, PMG checks each package over the network. A Pod that runs more than one job keeps the bundle and refreshes it.
+
+Do not add `pmg cloud sync --require-malysis-bundle` to a job step. The job steps do not have the SafeDep Cloud keys.
+
+If an egress rule limits outbound connections, allow the [bundle download hosts](/package-security/pmg/threat-intel-bundle#allow-the-download-host).
 
 ### Name the pool in SafeDep Cloud
 

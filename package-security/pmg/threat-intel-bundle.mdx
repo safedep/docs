@@ -78,21 +78,12 @@ pmg cloud sync --require-malysis-bundle
 
 The command uses the bundle on the machine if the last refresh succeeded within the refresh interval. Otherwise it downloads the bundle. The command fails when PMG still has no readable bundle. If your plan does not include the bundle, the command shows a warning and does not fail.
 
-## Use the bundle in Kubernetes
+## Turn on the bundle in Kubernetes
 
-### ARC runner Pods
+The Kubernetes setup pages tell you how to turn on the bundle:
 
-On a runner from [PMG on Self-Hosted CI Runners in Kubernetes with ARC](/package-security/pmg/kubernetes-ci-runners), one PMG process runs in each runner Pod. To turn on the bundle, set `PMG_CLOUD_MALYSIS_BUNDLE` to `"true"` on the runner container. If you use [your own config file](/package-security/pmg/kubernetes-ci-runners#use-your-own-config-file), you can set `malysis_bundle: true` in its `cloud` section instead.
-
-PMG downloads the bundle only when SafeDep Cloud is on. Add the SafeDep Cloud keys to the runner Pod. With your own config file, also set `cloud.enabled: true`.
-
-PMG downloads the bundle while the Pod runs. A new Pod has no bundle until the first download completes. Until then, PMG checks each package over the network. A Pod that runs more than one job keeps the bundle and refreshes it.
-
-Do not add `pmg cloud sync --require-malysis-bundle` to a job step on these runners. The job steps do not have the SafeDep Cloud keys.
-
-### Other Kubernetes workloads
-
-On a workload from [PMG in Kubernetes](/package-security/pmg/kubernetes), the PMG shims run PMG for each package manager command. Set `PMG_CLOUD_MALYSIS_BUNDLE` to `"true"` next to `PMG_CLOUD_ENABLED`. In a Job or another short-lived Pod, run `pmg cloud sync --require-malysis-bundle` before the first install.
+- For self-hosted GitHub Actions runners with ARC (Actions Runner Controller), see [Turn on the Threat Intel bundle](/package-security/pmg/kubernetes-ci-runners#turn-on-the-threat-intel-bundle).
+- For other workloads, see the step "Add PMG to the workload" in [PMG in Kubernetes](/package-security/pmg/kubernetes). For a Job, also see [Sync short-lived workloads](/package-security/pmg/kubernetes#sync-short-lived-workloads).
 
 ## Check the bundle
 

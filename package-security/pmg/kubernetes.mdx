@@ -116,7 +116,7 @@ PMG can group all replicas of one workload under one endpoint. It can also attac
 
     Kubernetes does not expose the owning workload through a Downward API field. The workload manifest must set these two values.
 
-    To turn on the [SafeDep Threat Intel bundle](/package-security/pmg/threat-intel-bundle#other-kubernetes-workloads), also set `PMG_CLOUD_MALYSIS_BUNDLE` to `"true"`.
+    To turn on the [SafeDep Threat Intel bundle](/package-security/pmg/threat-intel-bundle), also set `PMG_CLOUD_MALYSIS_BUNDLE` to `"true"`. If an egress rule limits outbound connections, allow the [bundle download hosts](/package-security/pmg/threat-intel-bundle#allow-the-download-host).
   </Step>
 
   <Step title="Set the cluster name when needed">
@@ -185,6 +185,8 @@ args:
 ```
 
 This command runs the sync when `npm ci` fails. It also keeps the package manager exit status when PMG blocks a package.
+
+With the Threat Intel bundle on, a new container has no bundle. To block verified malware from the first install, run `pmg cloud sync --require-malysis-bundle` before the package manager.
 
 <Note>
   An abrupt Pod deletion can remove events that PMG has not synced. Use an explicit final sync for Jobs and other short-lived workloads.
