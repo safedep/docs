@@ -1,0 +1,124 @@
+---
+title: "Block Known Malware When SafeDep Cloud Is Unavailable"
+sidebarTitle: "Threat Intel Bundle"
+description: "Turn on the SafeDep Threat Intel bundle so that PMG blocks verified malware from a local copy, also when SafeDep Cloud is down or slow."
+---
+
+PMG asks SafeDep for a malware verdict on each package over the network. Network errors or latency problems can fail this path. The SafeDep Threat Intel bundle is a local copy of the packages that have a [verified malware verdict](/concepts/malicious-package#automated-and-verified-verdicts). PMG looks up each package in the bundle before the network call. To block a package in the bundle, PMG needs no call to SafeDep Cloud.
+
+The bundle is off by default.
+
+<Note>
+  The bundle needs PMG v0.38.0 or later, and the SafeDep Cloud Team or Enterprise plan. See [pricing](https://safedep.io/pricing). Without the bundle, PMG checks each package over the network as before.
+</Note>
+
+## Turn on the bundle
+
+```bash
+pmg config set cloud.enabled true
+pmg cloud login
+pmg config set cloud.malysis_bundle true
+pmg cloud sync
+```
+
+A new machine has no bundle until its first download. `pmg cloud sync` downloads the bundle at once. To turn on the bundle for one process, set the `PMG_CLOUD_MALYSIS_BUNDLE` environment variable to `true`.
+
+PMG downloads the bundle only when `cloud.enabled` is `true`. PMG reads a bundle that is already on the machine also when `cloud.enabled` is `false`.
+
+To turn on the bundle in a config file, set these keys. `malysis_bundle_refresh_interval` is optional.
+
+```yaml
+cloud:
+  enabled: true
+  malysis_bundle: true
+  malysis_bundle_refresh_interval: 1h
+```
+
+To edit your own config file, run `pmg config edit`. On a machine with a [managed config file](/package-security/pmg/system-install#configuration), set the keys in that file. The config file does not hold the SafeDep Cloud keys. Run `pmg cloud login`, or set the `SAFEDEP_API_KEY` and `SAFEDEP_TENANT_ID` environment variables.
+
+## Allow the download host
+
+PMG downloads the bundle file over HTTPS from these hosts:
+
+```text
+bd98ca8aaa76cf91731e9ee2f5e89cb7.r2.cloudflarestorage.com
+*.bd98ca8aaa76cf91731e9ee2f5e89cb7.r2.cloudflarestorage.com
+```
+
+If a firewall, a proxy or a Kubernetes egress rule limits outbound connections, allow both hosts. If PMG cannot reach them, the download fails. PMG then keeps the bundle that it has.
+
+## How PMG uses the bundle
+
+PMG looks up each package version in the bundle before the malware analysis:
+
+- If the bundle has the package, PMG blocks it as verified malware. A trust entry of the cloud policy does not allow it.
+- If the bundle does not have the package, PMG continues to the malware analysis as before.
+
+The bundle never allows a package. `PMG_INSECURE_INSTALLATION` and `trusted_packages` allow a package before PMG reads the bundle. If PMG cannot read the bundle, it shows a warning and continues to the malware analysis.
+
+PMG checks the SHA-256 checksum that SafeDep Cloud sends for each download. When a download fails, PMG keeps the old bundle and continues to block with it. The bundle does not expire.
+
+## Keep the bundle up to date
+
+After a command, PMG refreshes the bundle in the background when a refresh is due. The refresh interval is 1 hour by default. To change it, set `cloud.malysis_bundle_refresh_interval`:
+
+```bash
+pmg config set cloud.malysis_bundle_refresh_interval 30m
+```
+
+The minimum interval is 15 minutes. PMG uses 15 minutes for a shorter value. After a failed refresh, PMG tries again after 5 minutes.
+
+A command reads the bundle when it starts, so a new bundle applies from the next command. The persistent proxy of `pmg proxy start` downloads and loads a new bundle while it runs.
+
+On a short-lived CI runner, run this command before the first install:
+
+```bash
+pmg cloud sync --require-malysis-bundle
+```
+
+The command uses the bundle on the machine if the last refresh succeeded within the refresh interval. Otherwise it downloads the bundle. The command fails when PMG still has no readable bundle. If your plan does not include the bundle, the command shows a warning and does not fail.
+
+## Turn on the bundle in Kubernetes
+
+- **Self-hosted GitHub Actions runners with ARC (Actions Runner Controller):** follow [Turn on the Threat Intel bundle](/package-security/pmg/kubernetes-ci-runners#turn-on-the-threat-intel-bundle).
+- **Pods that install packages at run time, such as build Pods or development workspaces:** follow [Add PMG to the workload](/package-security/pmg/kubernetes#add-the-workload-identity). For a Job, also follow [Sync short-lived workloads](/package-security/pmg/kubernetes#sync-short-lived-workloads).
+
+## Check the bundle
+
+```bash
+pmg setup doctor
+```
+
+When the bundle is on, the `Threat Intel bundle` check shows the revision of the bundle and the time that SafeDep generated it. The check warns in these cases:
+
+- PMG has no readable bundle.
+- The last refresh failed.
+- SafeDep Cloud did not serve a bundle at the last refresh.
+- The bundle is more than 7 days old.
+
+## Fix common problems
+
+| Problem | Fix |
+|---|---|
+| `pmg setup doctor` shows `No readable SafeDep Threat Intel bundle` | Run `pmg cloud sync`. If `cloud.enabled` is `false`, set it to `true` first. |
+| `pmg cloud sync` shows `The tenant plan does not include the SafeDep Threat Intel bundle.` | Your plan does not include the bundle. PMG continues without a new bundle. See [pricing](https://safedep.io/pricing). |
+| `pmg cloud sync` shows `SafeDep Cloud no longer serves this bundle format` | Upgrade PMG, then run `pmg cloud sync` again. |
+| A refresh fails | PMG keeps the old bundle. `pmg cloud sync` shows the cause and the fix. To see each step, run `pmg --debug cloud sync`. |
+| PMG refuses each download and names two revisions | PMG holds a higher revision than SafeDep Cloud, for example after you copy the PMG config folder from another machine. Delete the `malysis-bundle` folder in the PMG config folder, then run `pmg cloud sync`. If you set `PMG_STATE_DIR`, the `malysis-bundle` folder is in the `PMG_STATE_DIR` folder. |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Apply the Cloud Policy in PMG" icon="scale-balanced" href="/package-security/pmg/cloud-policy">
+    Apply the block entries, trust entries and cooldown of your tenant.
+  </Card>
+  <Card title="Hold Back Newly Published Versions" icon="hourglass" href="/package-security/pmg/dependency-cooldown">
+    Limit the risk of new malware that has no verdict yet.
+  </Card>
+  <Card title="Malicious Package" icon="bug" href="/concepts/malicious-package">
+    See how SafeDep gives automated and verified verdicts.
+  </Card>
+  <Card title="PMG configuration" icon="gear" href="https://github.com/safedep/pmg/blob/main/docs/config.md#safedep-threat-intel-bundle">
+    Read the bundle settings in the PMG repository.
+  </Card>
+</CardGroup>

@@ -142,7 +142,7 @@ Don't mix Diátaxis types within a single page.
   - Cloud Policy: `concepts/policy-resolution`, `concepts/labels`, `concepts/package-rules`, `concepts/policy-revisions`
 
 **Package Security** *(tab landing: `package-security/overview`)*
-- Block at Install: `package-security/pmg/overview` *(landing)*, `package-security/pmg/quickstart`, `package-security/pmg/dependency-cooldown`, `package-security/pmg/sandbox`, `package-security/pmg/network-policy`, `package-security/pmg/private-registries`, `package-security/pmg/cloud-policy`
+- Block at Install: `package-security/pmg/overview` *(landing)*, `package-security/pmg/quickstart`, `package-security/pmg/dependency-cooldown`, `package-security/pmg/sandbox`, `package-security/pmg/network-policy`, `package-security/pmg/private-registries`, `package-security/pmg/cloud-policy`, `package-security/pmg/threat-intel-bundle`
 - Deploy to a Fleet: `package-security/pmg/mdm/overview` *(landing)*, `package-security/pmg/mdm/jamf`, `package-security/pmg/mdm/jumpcloud`, `package-security/pmg/mdm/intune`
 - Block in CI and Servers: `package-security/pmg/github-actions` *(landing)*, `package-security/pmg/github-actions-network-policy`, `package-security/pmg/kernel-enforcement`, `package-security/pmg/system-install`, `package-security/pmg/kubernetes`, `package-security/pmg/kubernetes-ci-runners`, `package-security/pmg/kubernetes-ci-runners-how-it-works`
 - Scan Before Use: `package-security/scan/overview` *(landing)*, `package-security/scan/quickstart`, `package-security/scan/automation`, `package-security/scan/malware-lookup`
@@ -184,7 +184,7 @@ Notes:
 - AI Agent Security is scoped to securing AI coding *agents*. AI SDKs inside your application are a supply-chain concern, so Shadow AI Detection (which also covers the AI BOM) sits in Visibility & Governance › AI Visibility. It keeps its own page and URL because people search for "shadow AI".
 - Threat Intel is the subscription-gated feed API (`FEATURE_THREAT_INTEL_FEED`). `threat-intel/schema` links out to the public `buf.build/safedep/api` module instead of restating field tables (R6). JFrog Xray stays here because it is gated on the feed add-on (see §8).
 
-Total: **116 pages** (counted from `docs.json`).
+Total: **117 pages** (counted from `docs.json`).
 
 ---
 
