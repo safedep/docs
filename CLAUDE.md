@@ -89,7 +89,7 @@ All documentation follows the **Diátaxis framework** with four content types:
 ├── styles.css             # Custom styling
 │
 ├── introduction.mdx       # Home: "What is SafeDep?" (Get Started)
-├── get-started/           # Primer, cli-tools, entry points (Get Started)
+├── get-started/           # Quickstart, cli-tools, entry points (Get Started)
 ├── concepts/              # Atomic concept pages → Get Started › Core Concepts
 ├── package-security/      # Package Security tab content (incl. pmg/)
 ├── ai-security/           # AI Agent Security tab content

@@ -19,13 +19,27 @@ safedep auth login
 safedep auth status
 ```
 
+PMG v0.39.0 and later, and the Vet that `safedep setup install` installs, read the API key from the same keychain. You sign in once for all of them. An older PMG needs `pmg cloud login`.
+
 For non-interactive environments, sign in with a static API key instead of the device flow:
 
 ```bash
 safedep auth login --api-key --tenant your-team.your-org.safedep.io
 ```
 
-The key is read from `--api-key-value`, stdin (with `--from-stdin`), the `SAFEDEP_API_KEY` environment variable, or an interactive prompt, in that order. Work with multiple tenants using `--profile` and `safedep auth profile list`. See the [CLI command reference](https://github.com/safedep/cli/tree/main/docs/cmd) for all flags.
+The key is read from `--api-key-value`, stdin (with `--from-stdin`), the `SAFEDEP_API_KEY` environment variable, or an interactive prompt, in that order. To work with more than one tenant, add `--profile <name>` to each command. See the [CLI command reference](https://github.com/safedep/cli/tree/main/docs/cmd) for all flags.
+
+When `SAFEDEP_API_KEY` and `SAFEDEP_TENANT_ID` are set, the tools use them instead of the key in the keychain.
+
+### Renew the API key
+
+The API key that `safedep auth login` creates expires after 90 days. `safedep auth status` and `safedep setup status` warn 14 days before the key expires. To get a new key, run:
+
+```bash
+safedep auth login
+```
+
+The command keeps a key that is valid for more than 14 days. Otherwise it creates a new key and writes it into each SafeDep MCP server entry that holds the old key. Add `--rotate-api-key` to create a new key at any time. The command does not revoke the old key. To revoke it at once, delete it at [app.safedep.io/settings/api-keys](https://app.safedep.io/settings/api-keys).
 
 <Note>
 API-key sign-in covers data-plane commands only. [On-demand package scanning](/package-security/scan/overview) is a control-plane operation. It requires the OAuth2 device-flow session, and an API key cannot submit scans, by design. See [Scanning from CI and AI Agents](/package-security/scan/automation) for the reasoning and what this means for automation.

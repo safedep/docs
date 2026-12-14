@@ -8,8 +8,8 @@ MCP Advisor lists the packages your AI coding agents checked through the [SafeDe
 ## Prerequisites
 
 - The SafeDep Cloud **Team** or **Enterprise** plan. See [pricing](https://safedep.io/pricing).
-- A SafeDep Cloud tenant ID and API key. See the [Cloud quickstart](/governance/cloud/quickstart).
-- The [SafeDep MCP server](/ai-security/mcp-server), configured with `npx @safedep/cli setup mcp install`. This command adds the endpoint ID to the agent config.
+- A SafeDep Cloud tenant. See the [Cloud quickstart](/governance/cloud/quickstart).
+- The [SafeDep MCP server](/ai-security/mcp-server), configured with the SafeDep CLI: `safedep setup install` (see the [Quickstart](/get-started/quickstart)) or `safedep setup mcp install`. The CLI adds the endpoint ID to the agent config.
 
 <Note>
 An endpoint shows the checks only when the agent config has the endpoint ID. If you configure the MCP server by hand, SafeDep Cloud records the checks for the tenant, not for an endpoint, and MCP Advisor does not show them.

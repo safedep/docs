@@ -12,14 +12,27 @@ With the `cloud.policy` setting on, PMG applies the block entries, the trust ent
 
 ## Turn on the cloud policy on one machine
 
-```bash
-pmg config set cloud.enabled true
-pmg cloud login
-pmg config set cloud.policy true
-pmg cloud sync
-```
+<Tabs>
+  <Tab title="SafeDep CLI">
+    If you set up PMG with `safedep setup install` (see the [Quickstart](/get-started/quickstart)), PMG already connects to SafeDep Cloud with your SafeDep sign-in. Turn on the policy and fetch it:
 
-- `pmg cloud login` stores the tenant ID and an API key of the tenant. PMG can also read them from the `SAFEDEP_TENANT_ID` and `SAFEDEP_API_KEY` environment variables.
+    ```bash
+    pmg config set cloud.policy true
+    pmg cloud sync
+    ```
+  </Tab>
+  <Tab title="PMG only">
+    ```bash
+    pmg config set cloud.enabled true
+    pmg cloud login
+    pmg config set cloud.policy true
+    pmg cloud sync
+    ```
+
+    `pmg cloud login` stores the tenant ID and an API key of the tenant. PMG can also read them from the `SAFEDEP_TENANT_ID` and `SAFEDEP_API_KEY` environment variables.
+  </Tab>
+</Tabs>
+
 - `cloud.policy` applies only when `cloud.enabled` is `true`.
 - `pmg cloud sync` fetches the policy at once.
 - `pmg config set` adds `cloud.policy` to a config file that an older PMG wrote. If the command prints `key not found`, the file has no `cloud` section. Run `pmg config edit` and add this section to the file:

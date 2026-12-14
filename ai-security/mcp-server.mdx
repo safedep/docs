@@ -16,9 +16,18 @@ With SafeDep Cloud, [MCP Advisor](/governance/cloud/endpoint-hub/mcp-advisor) in
 
 <Steps>
   <Step title="Run the setup command">
+    If you ran `safedep setup install` from the [Quickstart](/get-started/quickstart), your agents already have the SafeDep MCP server. Go to the next step.
+
     The command signs you in, creates an API key, and configures SafeDep in each supported AI coding agent on your machine. It supports Claude Code, Cursor, VS Code, Gemini CLI, OpenCode and Antigravity. For Codex, Windsurf and Zed, use the [Manual Setup](#manual-setup).
 
+    With the [SafeDep CLI](/get-started/cli-tools) installed, use the first tab. Without it, run the CLI once through npx, pnpx, or bunx.
+
     <Tabs>
+      <Tab title="SafeDep CLI">
+        ```bash
+        safedep setup mcp install
+        ```
+      </Tab>
       <Tab title="npx">
         ```bash
         npx @safedep/cli setup mcp install

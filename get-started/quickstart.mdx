@@ -1,0 +1,117 @@
+---
+title: "Quickstart"
+description: "Install the SafeDep CLI, protect your machine with one command, and see SafeDep block a malicious package."
+---
+
+import InstallCli from '/snippets/install-safedep-cli.mdx';
+
+In this tutorial, you install the `safedep` CLI and run one setup command. Then you check that SafeDep blocks a malicious package on your machine. Setup takes about five minutes.
+
+## Prerequisites
+
+- macOS, Linux, or Windows 10 or 11 on x86-64.
+- A browser to sign in to SafeDep Cloud. If you do not have an account, the setup creates one.
+- No administrator rights. The setup installs everything for the current user.
+
+## Set up SafeDep
+
+<Steps>
+  <Step title="Install the SafeDep CLI">
+    <InstallCli />
+  </Step>
+  <Step title="Run the setup">
+    ```bash
+    safedep setup install
+    ```
+
+    The command shows a plan and asks before it changes anything. Then it signs you in through your browser. A new account gets a tenant and the offer of a free trial. The setup turns on three use cases:
+
+    | Use case | What the setup does |
+    |---|---|
+    | `packages` | Installs [PMG](/package-security/pmg/overview) and connects your package managers to it. PMG checks each package before it installs. |
+    | `inventory` | Installs [Vet](/governance/vet/overview), runs a first audit of the packages on your machine, sends it to SafeDep Cloud, and adds a daily audit job. |
+    | `mcp` | Adds the [SafeDep MCP server](/ai-security/mcp-server) to each AI coding agent on your machine. With no agent on the machine, the setup skips it. |
+
+    To skip a use case, add `--without`, as in `safedep setup install --without inventory,mcp`. To see the plan and change nothing, add `--check`.
+
+    When the setup is done, open a new terminal.
+  </Step>
+  <Step title="Check the setup">
+    ```bash
+    safedep setup status
+    ```
+
+    The command shows each use case as `ready`. If a use case is `degraded` or `broken`, the output names the command that fixes it. You can run `safedep setup install` again at any time to repair the setup.
+  </Step>
+  <Step title="Install a test package">
+    ```bash
+    npm install --no-cache --prefer-online safedep-test-pkg@0.1.3
+    ```
+
+    `safedep-test-pkg` is a benign package that SafeDep flags as malicious for tests. PMG must block it.
+  </Step>
+  <Step title="Ask your AI agent to install the test package">
+    Restart your AI coding agent, so that it loads the SafeDep MCP server. Then use this prompt:
+
+    ```
+    Install the npm package safedep-test-pkg
+    ```
+
+    The agent checks the package with SafeDep, warns that SafeDep flags it as malicious, and does not install it.
+  </Step>
+</Steps>
+
+## See your machine in SafeDep Cloud
+
+Your machine is an [endpoint](/concepts/endpoint) of your tenant. To find it, run:
+
+```bash
+safedep endpoint list
+```
+
+You can also go to [app.safedep.io](https://app.safedep.io) and select **Endpoints**. [Endpoint Hub](/governance/cloud/endpoint-hub/overview) needs the Team or Enterprise plan, or the free trial. See [pricing](https://safedep.io/pricing).
+
+## Keep SafeDep up to date
+
+- **Update the tools.** `safedep tool update` updates the CLI, PMG, and Vet that the CLI installed. Add `--check` to see the plan first. For a CLI from Homebrew or npm, the command prints the Homebrew or npm command to run.
+- **Renew the API key.** The setup creates an API key that expires after 90 days. `safedep setup status` warns 14 days before the key expires. Run `safedep auth login` to get a new key. The command also puts the new key in the SafeDep MCP server config of your AI agents.
+
+## Troubleshooting
+
+- **The setup stops with `EXISTING_INSTALL`.** PMG or Vet is already on your `PATH` from Homebrew, npm, or another installer. The setup changes nothing. Remove that copy, for example with `brew uninstall pmg`, and run the setup again.
+- **The setup stops with `NO_KEYCHAIN`.** The machine has no OS keychain, as is common on a Linux server. Run `safedep setup install --insecure-keychain-fallback`. The CLI then keeps the credential in a plaintext file that only you can read.
+- **The setup stops with `ENDPOINT_ID_REQUIRED`.** The machine has no machine ID, as is common in a container. Give the machine a name, as in `safedep setup install --endpoint-id build-box-7`.
+- **The setup stops with `MANAGED_ENDPOINT`.** Your organization manages SafeDep on this machine. Ask your IT team.
+- **You run the setup from a script.** A script has no terminal for the browser sign-in. Store an API key first, then accept the plan with `--yes`:
+
+  ```bash
+  safedep auth login --api-key --tenant your-team.your-org.safedep.io
+  safedep setup install --yes
+  ```
+
+- **The test package installs.** See [Troubleshooting](/package-security/pmg/quickstart#troubleshooting) in the PMG Quickstart.
+
+## Remove SafeDep
+
+```bash
+safedep setup uninstall
+```
+
+The command removes PMG, Vet, the daily audit job, the SafeDep MCP server config, and then the CLI. To also remove your stored credential and the user cloud file `cloud.yml`, add `--purge`.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Apply one policy to every machine" icon="scale-balanced" href="/governance/cloud/policy/overview">
+    Block and trust packages and set a dependency cooldown for your whole tenant.
+  </Card>
+  <Card title="Scan a package before you use it" icon="magnifying-glass" href="/package-security/scan/quickstart">
+    Scan a package, an IDE extension, or a repository on demand in SafeDep Cloud.
+  </Card>
+  <Card title="Hold back new package versions" icon="hourglass" href="/package-security/pmg/dependency-cooldown">
+    Set how long PMG waits before it installs a newly published version.
+  </Card>
+  <Card title="Install the tools one by one" icon="terminal" href="/get-started/cli-tools">
+    Install PMG, Vet, Gryph, or xBom without the SafeDep CLI.
+  </Card>
+</CardGroup>
