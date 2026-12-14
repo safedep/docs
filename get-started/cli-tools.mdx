@@ -1,17 +1,17 @@
 ---
 title: SafeDep CLI Tools
-description: "See how the safedep CLI installs and updates PMG and Vet, and how Gryph and xBom fit next to it."
+description: "See how the safedep CLI installs and updates PMG and vet, and how Gryph and xBom fit next to it."
 ---
 
 import InstallCli from '/snippets/install-safedep-cli.mdx';
 
-SafeDep ships several command-line tools. The `safedep` CLI is the entry point. It installs, sets up, and updates PMG and Vet, and it keeps one SafeDep Cloud sign-in for the tools that it installs. Gryph and xBom install on their own.
+SafeDep ships several command-line tools. The `safedep` CLI is the entry point. It installs, sets up, and updates the supported tools, and it keeps one SafeDep Cloud sign-in for them. The table shows which tools the CLI supports today.
 
 ## The tools at a glance
 
-| Tool | Solves | Needs an account? | Installed by the `safedep` CLI |
+| Tool | Solves | Needs an account? | Supported by the `safedep` CLI |
 |---|---|---|---|
-| [**safedep**](https://github.com/safedep/cli) | Set up and update the SafeDep tools, and manage SafeDep Cloud from the terminal | Yes, for setup and SafeDep Cloud | Yes, it updates itself |
+| [**safedep**](https://github.com/safedep/cli) | Set up and update the SafeDep tools, and manage SafeDep Cloud from the terminal | Yes, for setup and SafeDep Cloud | Yes |
 | [**PMG**](/package-security/pmg/overview) | Block malicious packages at install time, on the dev machine and in CI | No | Yes |
 | [**Vet**](/governance/vet/overview) | Detect malicious and vulnerable dependencies in code and CI/CD | No (Cloud optional) | Yes |
 | [**Gryph**](/ai-security/gryph-overview) | Local audit trail for AI coding agents. A policy can also block, warn, or guide an agent action | No (fully local) | No |
@@ -21,7 +21,7 @@ All five tools are open source. PMG, Vet, Gryph, and xBom also work with no Safe
 
 ## How they relate
 
-- **safedep** sets up your machine with one command, `safedep setup install`. It installs PMG and Vet for the current user, keeps them at the versions of one suite, and adds the SafeDep MCP server to your AI agents. It also brings SafeDep Cloud to the terminal: cloud policy, projects and labels, audit, [on-demand package scanning](/package-security/scan/overview), endpoint telemetry, and integrations. It does not scan repositories itself. Repository analysis stays in Vet.
+- **safedep** sets up your machine with one command, `safedep setup install`. It installs the supported tools for the current user, keeps them at the versions of one suite, and adds the SafeDep MCP server to your AI agents. It also brings SafeDep Cloud to the terminal: cloud policy, projects and labels, audit, [on-demand package scanning](/package-security/scan/overview), endpoint telemetry, and integrations. It does not scan repositories itself. Repository analysis stays in Vet.
 - **Vet** is the scanning engine. It analyzes dependencies and produces risk reports, queries, and SBOMs. It runs standalone, or in CI through [vet-action](https://github.com/safedep/vet-action) and the [pipeline integrations](/governance/integrations/overview). It can sync results to SafeDep Cloud.
 - **PMG** and **Gryph** are single-purpose guards. PMG works at package-install time, Gryph around AI coding agents. PMG also has a [dependency cooldown](/package-security/pmg/dependency-cooldown), an opt-in [sandbox](/package-security/pmg/sandbox), and a [GitHub Action](/package-security/pmg/github-actions) for CI.
 
@@ -31,17 +31,17 @@ This is the recommended path. Install the CLI:
 
 <InstallCli />
 
-Then set up PMG, Vet, and the SafeDep MCP server with one command. See the [Quickstart](/get-started/quickstart).
+Then set up the supported tools and the SafeDep MCP server with one command. See the [Quickstart](/get-started/quickstart).
 
 ```bash
 safedep setup install
 ```
 
-To install one tool without the setup, run `safedep tool install pmg` or `safedep tool install vet`. To update the tools that the CLI installed, run `safedep tool update`.
+To install one supported tool without the setup, run `safedep tool install <tool>`, as in `safedep tool install pmg`. To update the tools that the CLI installed, run `safedep tool update`.
 
 ## Install each tool on its own
 
-Use this path when you need one tool only, or a version that is not in the current suite. The CLI does not update a tool that Homebrew or npm installed. `safedep setup install` stops with `EXISTING_INSTALL` when it finds such a copy of PMG or Vet.
+Use this path for a tool that the CLI does not support yet, or for a version that is not in the current suite. The CLI does not update a tool that Homebrew or npm installed. `safedep setup install` stops with `EXISTING_INSTALL` when it finds such a copy of a supported tool.
 
 <Tabs>
   <Tab title="Homebrew">
