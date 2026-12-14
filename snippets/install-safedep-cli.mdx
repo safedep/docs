@@ -3,6 +3,8 @@
     ```bash
     curl -fsSL https://pkg.safedep.io/cli | sh
     ```
+
+    The script checks the SHA-256 checksum of the download and installs the CLI for the current user. It needs no root rights.
   </Tab>
   <Tab title="Windows">
     In PowerShell, run:
@@ -10,6 +12,8 @@
     ```powershell
     irm https://pkg.safedep.io/cli.ps1 | iex
     ```
+
+    The script checks the SHA-256 checksum of the download and installs the CLI for the current user. It needs no administrator rights.
   </Tab>
   <Tab title="Homebrew">
     ```bash
@@ -23,4 +27,4 @@
   </Tab>
 </Tabs>
 
-The install script checks the SHA-256 checksum of the download and installs the CLI for the current user. It needs no root or administrator rights. For pnpm, Bun and the release archives, see [Install](https://github.com/safedep/cli#install) in the CLI README. Open a new terminal, then run `safedep version`.
+For pnpm, Bun and the release archives, see [Install](https://github.com/safedep/cli#install) in the CLI README. Open a new terminal, then run `safedep version`.

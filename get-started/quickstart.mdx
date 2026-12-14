@@ -9,7 +9,7 @@ In this tutorial, you install the `safedep` CLI and run one setup command. Then 
 
 ## Prerequisites
 
-- macOS, Linux, or Windows 10 or 11 on x86-64.
+- macOS, Linux (x86-64 or arm64), or Windows 10 or 11. The Windows build is x86-64. Windows on Arm runs it through emulation.
 - A browser to sign in to SafeDep Cloud. If you do not have an account, the setup creates one.
 - No administrator rights. The setup installs everything for the current user.
 
@@ -35,6 +35,8 @@ In this tutorial, you install the `safedep` CLI and run one setup command. Then 
     To skip a use case, add `--without`, as in `safedep setup install --without inventory,mcp`. To see the plan and change nothing, add `--check`.
 
     When the setup is done, open a new terminal.
+
+    On Windows, Node.js from its MSI, winget, or Chocolatey goes on the machine `PATH`, ahead of a per-user setup. On such a machine, PMG does not see `npm install`. Use the [PMG system install](/package-security/pmg/system-install#windows-machines) for package installs.
   </Step>
   <Step title="Check the setup">
     ```bash
@@ -82,14 +84,16 @@ You can also go to [app.safedep.io](https://app.safedep.io) and select **Endpoin
 - **The setup stops with `NO_KEYCHAIN`.** The machine has no OS keychain, as is common on a Linux server. Run `safedep setup install --insecure-keychain-fallback`. The CLI then keeps the credential in a plaintext file that only you can read.
 - **The setup stops with `ENDPOINT_ID_REQUIRED`.** The machine has no machine ID, as is common in a container. Give the machine a name, as in `safedep setup install --endpoint-id build-box-7`.
 - **The setup stops with `MANAGED_ENDPOINT`.** Your organization manages SafeDep on this machine. Ask your IT team.
-- **You run the setup from a script.** A script has no terminal for the browser sign-in. Store an API key first, then accept the plan with `--yes`:
+- **You run the setup from a script.** A script has no terminal for the browser sign-in. Set `SAFEDEP_API_KEY` to an API key of your tenant, store the key, then accept the plan with `--yes`:
 
   ```bash
   safedep auth login --api-key --tenant your-team.your-org.safedep.io
   safedep setup install --yes
   ```
 
-- **The test package installs.** See [Troubleshooting](/package-security/pmg/quickstart#troubleshooting) in the PMG Quickstart.
+  The tenant must exist. With an API key, the setup creates no tenant and starts no trial.
+
+- **The test package installs.** Run `type npm` on macOS or Linux, or `Get-Command npm` in PowerShell. If it resolves to the real package manager, run `safedep setup install` again and open a new terminal. On Windows, see the note in [Run the setup](#set-up-safedep).
 
 ## Remove SafeDep
 
@@ -97,7 +101,7 @@ You can also go to [app.safedep.io](https://app.safedep.io) and select **Endpoin
 safedep setup uninstall
 ```
 
-The command removes PMG, Vet, the daily audit job, the SafeDep MCP server config, and then the CLI. To also remove your stored credential and the user cloud file `cloud.yml`, add `--purge`.
+The command removes PMG, Vet, the daily audit job, and the SafeDep MCP server config. It removes the CLI last when the install script installed it. For a CLI from Homebrew or npm, it prints the command that removes it. To also remove your stored credential and the user cloud file `cloud.yml`, add `--purge`.
 
 ## Next steps
 
