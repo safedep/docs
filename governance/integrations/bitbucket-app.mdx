@@ -9,8 +9,12 @@ The SafeDep app for Bitbucket Cloud scans pull requests for supply-chain risk di
 
 - Scans newly introduced or updated dependencies on every pull request
 - Protects against malicious open source packages, known vulnerabilities, and risky licenses
-- Free for public repositories. Private (commercial) repositories need a [SafeDep subscription](https://safedep.io/pricing)
+- Free for public repositories. From 26 January 2027, a pull request on a private repository needs the SafeDep Cloud Team or Enterprise plan. See [pricing](https://safedep.io/pricing)
 - Reports to your [SafeDep Cloud](/governance/cloud/overview) tenant for centralized policy and reporting across repositories
+
+<Note>
+From 26 January 2027, SafeDep does not scan a pull request on a private repository of a tenant on the Free plan. The SafeDep check fails, and a comment shows how to upgrade. If the app does not get the visibility of a repository, SafeDep treats the repository as private.
+</Note>
 
 ## How it works
 
@@ -168,7 +172,7 @@ Results appear in the pull request as a comment from the SafeDep app, and the fu
 
 ## Scan a repository on demand
 
-You can also scan an enabled repository outside a pull request. The scan needs a SafeDep **project** for the repository. A project also organizes the scan results of the repository in your tenant. The results appear in Projects. Each scan counts against a monthly quota that depends on your plan.
+You can also scan an enabled repository outside a pull request. The scan needs a SafeDep **project** for the repository. A project also organizes the scan results of the repository in your tenant. The results appear in Projects. Each scan counts against a monthly quota that depends on your plan. From 26 January 2027, on-demand scans need the Team or Enterprise plan.
 
 <Tabs>
   <Tab title="SafeDep console">

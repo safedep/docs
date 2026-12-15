@@ -7,8 +7,12 @@ The [SafeDep GitHub App](https://github.com/apps/safedep) scans pull requests fo
 
 - Zero-configuration installation with immediate visibility of security findings
 - Protects against malicious open source packages, known vulnerabilities, and risky licenses
-- Free for public open source repositories. Private (commercial) repositories need a [SafeDep subscription](https://safedep.io/pricing)
+- Free for public repositories. From 26 January 2027, a pull request on a private repository needs the SafeDep Cloud Team or Enterprise plan. See [pricing](https://safedep.io/pricing)
 - Optionally link the installation to your [SafeDep Cloud](/governance/cloud/overview) tenant for centralized policy and reporting across repositories
+
+<Note>
+From 26 January 2027, the app does not scan a pull request on a private repository of a tenant on the Free plan. This also applies to an installation that is not linked to a tenant. The SafeDep check fails, and a comment shows how to upgrade. For an installation that is not linked, the comment asks you to link it to a tenant first. If a branch rule requires the SafeDep check, the rule blocks the merge.
+</Note>
 
 ## How to Install
 

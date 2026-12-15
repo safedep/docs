@@ -174,6 +174,19 @@ WARN[0001] Failed to sync data to cloud: project not found
 - Ensure API key includes sync permissions
 - Retry with proper project identification
 
+### Sync Not Available on Your Plan
+
+**Error Message** (the sync error contains this text):
+```
+FEATURE_TOOL_SYNC: not available on your plan. Upgrade the plan at https://app.safedep.io/settings/billing
+```
+
+**Cause:** From 26 January 2027, vet scan sync needs the SafeDep Cloud Team or Enterprise plan. The tenant is on the Free plan.
+
+**Solution:**
+- Upgrade the plan at [app.safedep.io/settings/billing](https://app.safedep.io/settings/billing)
+- Or remove `--report-sync` from the command. vet scans locally with no account
+
 ### Missing Data
 
 **Issue:** Scanned data doesn't appear in SafeDep Cloud
