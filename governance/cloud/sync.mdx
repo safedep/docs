@@ -21,7 +21,7 @@ This page covers `vet scan` sync and the app scans in full. PMG and endpoint inv
 
 `vet scan --report-sync` uploads scan results to your tenant, grouped by project and version.
 
-From 26 January 2027, vet scan sync needs the SafeDep Cloud Team or Enterprise plan. See [pricing](https://safedep.io/pricing). `vet scan` without `--report-sync` needs no account.
+vet scan sync needs the SafeDep Cloud Team or Enterprise plan. See [pricing](https://safedep.io/pricing). `vet scan` without `--report-sync` needs no account.
 
 ### Prerequisites
 
@@ -250,11 +250,11 @@ PMG event sync needs the SafeDep Cloud Team or Enterprise plan. See [pricing](ht
 
 ## Sync results from the GitHub and Bitbucket apps
 
-The [GitHub App](/governance/integrations/github) and the [Bitbucket app](/governance/integrations/bitbucket-app) need no credentials. After you link an app to your tenant, the app sends the result of each pull request scan to your tenant. From 26 January 2027, on the Free plan, the apps scan and sync public repositories only. A pull request on a private repository then needs the Team or Enterprise plan. When you install the GitHub App, SafeDep Cloud asks which tenant to link it to. To link the Bitbucket app, see [Link your workspace](/governance/integrations/bitbucket-app#step-2-link-your-workspace).
+The [GitHub App](/governance/integrations/github) and the [Bitbucket app](/governance/integrations/bitbucket-app) need no credentials. After you link an app to your tenant, the app sends the result of each pull request scan to your tenant. On the Free plan, the apps scan and sync public repositories only. A pull request on a private repository then needs the Team or Enterprise plan. When you install the GitHub App, SafeDep Cloud asks which tenant to link it to. To link the Bitbucket app, see [Link your workspace](/governance/integrations/bitbucket-app#step-2-link-your-workspace).
 
 ### Scan repositories of a linked app
 
-SafeDep Cloud can also scan the repositories of a linked app on demand. The results appear in Projects. Each scan counts against a monthly quota that depends on your plan. From 26 January 2027, on-demand scans need the Team or Enterprise plan.
+SafeDep Cloud can also scan the repositories of a linked app on demand. The results appear in Projects. Each scan counts against a monthly quota that depends on your plan. On-demand scans need the Team or Enterprise plan.
 
 - **Up to five GitHub repositories:** In the SafeDep console, open **Setup**, then **Integrations**. On the **GitHub App** card, select **Scan repositories**.
 - **One synced project:** Open **Projects**, select the **⋯** menu in the row of the project, then select **Scan project**, then **Start scan**.
