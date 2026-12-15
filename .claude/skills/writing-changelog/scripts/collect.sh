@@ -80,7 +80,7 @@ for entry in "${released_repos[@]}"; do
     echo
     echo "#### ${tag} (${published}), https://github.com/${owner}/${repo}/releases/tag/${tag}"
     if [[ -z "${prev}" ]]; then
-      echo "- first release of this channel: read the release notes and the README"
+      echo "- no earlier release in this channel on GitHub: compare from the tag in the sources comment of the previous entry"
       continue
     fi
     echo "- changes since ${prev}:"

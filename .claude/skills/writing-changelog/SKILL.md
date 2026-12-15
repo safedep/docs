@@ -65,7 +65,8 @@ never change it after you publish it. A period with no user-facing change gets n
    GitHub REST API (`gh api`), so it works where GitHub GraphQL is refused. It prints the merged
    pull requests of the Cloud repositories and, for each release in the period, the commits since
    the release before it. Read the sources comment of the previous entry to confirm that nothing
-   falls in a gap.
+   falls in a gap. vet keeps only its newest alpha releases on GitHub, so for vet compare from the
+   tag in the sources comment (`git log <old tag>..<new tag>` in a clone of `safedep/vet`).
 3. **Sort.** Drop each change that a user cannot see (see "Leave out"). Conventional commit types
    help: drop `ci`, `test`, `chore`, `refactor`, `deps`, `docs`, `docs(specs)` and `*(skills)`. vet
    uses `[FOU-123]` subjects with no type, so read the pull request for each.
