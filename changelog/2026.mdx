@@ -7,6 +7,52 @@ rss: true
 
 SafeDep is open core. The open source tools [PMG](/package-security/pmg/overview), [vet](/governance/vet/overview) and [Gryph](/ai-security/gryph-overview) are the core. [SafeDep Cloud](/governance/cloud/overview) is the intelligence layer that makes them work: it gives the tools real-time threat intelligence about [malicious packages](/concepts/malicious-package), and it runs them across a team. Each entry covers half a month and lists the open source releases first. A release heading links to its full release notes.
 
+<Update label="2026-12-15" description="December 1 to 15, 2026" tags={["Open Source", "SafeDep Cloud", "PMG", "vet", "Cloud Policy", "Access", "Endpoint Hub", "Threat Intel", "Web app", "SafeDep CLI"]}>
+
+{/* sources: pmg@v0.38.0 vet@v2.0.0-alpha.20261212040508 cli@v0.14.2 control-tower@e605582 app.safedep.io@1249b78 malysis@512ae50 */}
+
+## Open Source
+
+### PMG [v0.38.0](https://github.com/safedep/pmg/releases/tag/v0.38.0)
+
+- **New:** In paranoid mode, PMG blocks a package that has no malware verdict, for example when the analysis fails. The block message tells you to retry the install. To turn on paranoid mode, run `pmg config set paranoid true`.
+- **Improved:** PMG tells you when a newer PMG release exists.
+
+### vet v2 alphas of December [3](https://github.com/safedep/vet/releases/tag/v2.0.0-alpha.20261203173710), [7](https://github.com/safedep/vet/releases/tag/v2.0.0-alpha.20261207081844), [8](https://github.com/safedep/vet/releases/tag/v2.0.0-alpha.20261208050905), [10](https://github.com/safedep/vet/releases/tag/v2.0.0-alpha.20261210200753), [11](https://github.com/safedep/vet/releases/tag/v2.0.0-alpha.20261211123424) and [12](https://github.com/safedep/vet/releases/tag/v2.0.0-alpha.20261212040508)
+
+- **New:** `vet scan` finds the AI model files in a repository and warns on model attacks. vet never unpickles a model file.
+- **New:** `vet scan --preset cbom` judges weak and quantum-vulnerable crypto against NIST IR 8547, and the CycloneDX report lists each crypto asset. vet judges crypto only when you choose a profile. See [scan](https://github.com/safedep/vet/blob/v2/docs/cmd/scan.md).
+- **Improved:** vet reads the same SafeDep login and endpoint ID as PMG and the SafeDep CLI, so one machine shows as one endpoint.
+
+## SafeDep Cloud
+
+### Cloud Policy
+
+- **Breaking:** SafeDep Cloud no longer applies malicious package exclusions. Create a malware trust entry instead. See [Move from Malicious Package Exclusions](/governance/cloud/policy/trust-a-package#move-from-malicious-package-exclusions).
+
+### Access
+
+- **New:** An Owner or an Admin changes the role of a member from the members page, and sees the workload exchanges of the tenant in Settings.
+
+### Endpoint Hub
+
+- **New:** The Endpoints section has an overview, developer machines, CI pipelines, Kubernetes workloads, AI inventory and a page for each endpoint. Fleet search finds endpoints by a host or a package. See [Endpoint Hub](/governance/cloud/endpoint-hub/overview).
+
+### Threat Intel
+
+- **New:** With the Threat Intel bundle, PMG blocks verified malware from a local copy, also when SafeDep Cloud is unavailable. Set `cloud.malysis_bundle` to turn it on. Needs PMG v0.38.0 or later and the Team or Enterprise plan. See [Block Known Malware When SafeDep Cloud Is Unavailable](/package-security/pmg/threat-intel-bundle).
+
+### Web app
+
+- **New:** The app has a dark mode.
+- **Improved:** The package report has a new layout, and you can share it from the app.
+
+### SafeDep CLI [v0.12.1](https://github.com/safedep/cli/releases/tag/v0.12.1), [v0.13.0](https://github.com/safedep/cli/releases/tag/v0.13.0), [v0.13.1](https://github.com/safedep/cli/releases/tag/v0.13.1), [v0.14.1](https://github.com/safedep/cli/releases/tag/v0.14.1), [v0.14.2](https://github.com/safedep/cli/releases/tag/v0.14.2)
+
+- **New:** `safedep setup install` sets up SafeDep on a developer machine in one command. It signs you in, installs the SafeDep tools and sets up each use case. To install the CLI, run `curl -fsSL https://pkg.safedep.io/cli | sh`. See [setup install](https://github.com/safedep/cli/blob/main/docs/cmd/setup-install.md).
+
+</Update>
+
 <Update label="2026-11-30" description="November 16 to 30, 2026" tags={["Open Source", "SafeDep Cloud", "PMG", "vet", "Cloud Policy", "Access", "Endpoint Hub", "Threat Intel", "SafeDep CLI"]}>
 
 {/* sources: pmg@v0.37.0 vet@v2.0.0-alpha.20261129080659 cli@v0.12.0 control-tower@3a752a0 app.safedep.io@d9da66b malysis@0e449f0 */}
