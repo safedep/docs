@@ -17,18 +17,13 @@ The cloud policy holds two kinds of content:
 
 Each publish makes a new [policy revision](/concepts/policy-revisions). Each decision that a tool makes with the cloud policy names the revision and the rule or setting that decided. So you can explain a block, roll back a bad change, and show an auditor which policy applied on a date.
 
-PMG and the pull request check enforce the cloud policy. Vet does not read it yet. See [Cloud Policy Settings](/reference/cloud-policy-settings) for the tool that enforces each setting.
+PMG and the pull request check enforce the cloud policy. vet does not read it yet. See [Cloud Policy Settings](/reference/cloud-policy-settings) for the tool that enforces each setting.
 
 ## Policy as code
 
-Policy as code is a YAML file of [CEL](/concepts/cel) rules that you keep in a repository. Vet evaluates each package of a scan against the rules, including transitive dependencies, and you decide what a match does. During a local scan, Vet can exit with a non-zero code when a package matches a rule.
+Policy as code is a YAML file of rules and suppressions that you keep in a repository. vet reads it. Each rule is a [CEL](/concepts/cel) condition over a finding, its package and its manifest, with the action `fail` or `warn`. A rule that reads only the package runs on each package of the scan, so it can block a package that no control reports. A suppression hides a finding from the gate. It needs a reason, and it can expire.
 
-Vet reads two formats:
-
-- **The v2 policy format** is the current format. Use it for a new policy. The Vet repository has the format, with a [v2 policy sample](https://github.com/safedep/vet/blob/main/samples/policy-v2.yml).
-- **The filter suite format** is the older format. Vet marks it as deprecated. See [Policy as Code](/reference/policy-as-code) for its syntax and examples.
-
-In CI/CD, [vet-action](/governance/integrations/github-code-scanning) takes a v2 policy file in its `policy-v2` input, or a filter suite in its `policy` input.
+When an unsuppressed finding matches a `fail` rule, the gate fails and vet exits 1. In a pull request scan, vet reads the policy file at the base commit, so a pull request cannot loosen the gate of its own change. The [vet GitHub Action](/package-security/vet/github-actions) reads `.github/vet/policy.yml` by default. See [vet Policy](/reference/vet-policy) for the keys of the file.
 
 ## Compare the two kinds
 
@@ -36,9 +31,9 @@ In CI/CD, [vet-action](/governance/integrations/github-code-scanning) takes a v2
 |---|---|---|
 | Where it lives | SafeDep Cloud, one for each tenant | A YAML file in a repository |
 | Who changes it | An Owner or an Admin of the tenant, in SafeDep Cloud or with the safedep CLI | Each person who can change the file |
-| What it holds | Policy settings and package rules | CEL rules over package data |
+| What it holds | Policy settings and package rules | CEL rules over findings and packages, and suppressions |
 | History | Policy revisions and audit events | The history of the repository |
-| What enforces it | PMG and the pull request check | Vet and vet-action |
+| What enforces it | PMG and the pull request check | vet and the vet GitHub Action |
 | Plan | SafeDep Cloud Team or Enterprise | Free and open source |
 
 ## Related
@@ -50,8 +45,8 @@ In CI/CD, [vet-action](/governance/integrations/github-code-scanning) takes a v2
   <Card title="Policy Resolution" icon="layer-group" href="/concepts/policy-resolution">
     See how policy layers merge for one endpoint or project.
   </Card>
-  <Card title="Policy as Code" icon="file-code" href="/reference/policy-as-code">
-    See the syntax of a Vet filter suite.
+  <Card title="vet Policy" icon="file-code" href="/reference/vet-policy">
+    See the keys of a vet policy file.
   </Card>
   <Card title="CEL" icon="code" href="/concepts/cel">
     Write CEL expressions for policy as code.

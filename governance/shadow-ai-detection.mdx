@@ -1,175 +1,133 @@
 ---
 title: "Detect Shadow AI in Code"
 sidebarTitle: "Shadow AI Detection"
-description: "Find shadow AI in your code with vet. Detect the AI SDKs your application calls, then generate an AI BOM in CycloneDX with file and line evidence."
+description: "Find the AI SDKs, agent frameworks and MCP libraries that your code calls with vet, and write them as an AI BOM in CycloneDX or JSON."
 ---
 
-Shadow AI is AI services and SDKs that developers added to the code without a security review. `vet` finds the AI libraries, SDKs, and agent frameworks your application actually calls. It scans source code and matches call sites against signatures for known AI SDKs. Because the results come from call sites, they show what the code calls, not only what the manifests declare.
+Shadow AI is an AI service or SDK that a developer adds to the code with no security review. vet finds the AI SDKs, agent frameworks, MCP libraries, model runtimes and vector stores that your code calls. It reads the source files and matches each call against signatures. So the result shows what the code calls, not only what a manifest declares.
 
-`vet` can then write each match into its [CycloneDX](/concepts/sbom) output as an extended Bill of Materials (xBOM). The AI components, each marked with an `ai` property and file and line evidence, are your AI BOM.
+vet records each AI capability with its code sites: the file, the line and the called function. The reports write the capabilities as an AI BOM.
 
-Coverage tracks the AI ecosystem in current use:
+The signatures cover model providers such as OpenAI, Anthropic, Google Gemini, Mistral, Cohere, Groq, Ollama, AWS Bedrock and Hugging Face. They also cover frameworks such as LangChain, LangGraph, LlamaIndex, CrewAI, the OpenAI Agents SDK, Pydantic AI, Spring AI, Semantic Kernel and the MCP SDKs. For the full set, see the [signatures](https://github.com/safedep/vet/tree/v2/internal/plugins/enrichers/codeusage/signatures) in the vet repository.
 
-- **Model providers:** OpenAI, Anthropic, Google Gemini, xAI Grok, Mistral, Cohere, Groq, Ollama, AWS Bedrock, Azure OpenAI, Hugging Face, and more
-- **AI services:** Azure AI vision and translation
-- **Frameworks and agent SDKs:** LangChain, LangGraph, LlamaIndex, CrewAI, Vercel AI SDK, OpenAI Agents SDK, Claude Agent SDK, Pydantic AI, Spring AI, Semantic Kernel, and the Model Context Protocol (MCP) SDKs
-- **Languages:** Python, JavaScript, TypeScript, Java, and Go. Each SDK is covered in the languages it supports.
+## Before you start
 
-Browse the [full signature set](https://github.com/safedep/vet/tree/main/signatures). AI is one xBOM category. The same scan also detects cryptographic, cloud, network, filesystem, and process usage (see the [vet xBOM documentation](https://github.com/safedep/vet/blob/main/docs/xbom.md)).
+- Install vet. See the [vet Quickstart](/governance/vet/quickstart).
+- Make sure that code usage is on. See [Code Usage Analysis](/governance/vet/code-analysis).
 
-## Prerequisites
-
-- `vet` [installed](/governance/vet/quickstart)
-- Access to the source code you want to analyze
-
-## Detect shadow AI
+## List the AI in your code
 
 <Steps>
   <Step title="Scan the source code">
-    The first pass parses your source files, matches them against the embedded signatures, and stores the results in a local SQLite database. Point `--app` at your own code:
+    Scan a directory or a git repository. A lockfile, an SBOM or an image has no source code.
 
     ```bash
-    vet code scan --db code.db --app ./src
+    vet scan ./app
     ```
 
-    Skip test and generated code with `--exclude` (a regular expression), and restrict languages with `--lang` when you want a faster scan:
-
-    ```bash
-    vet code scan --db code.db \
-      --app ./src \
-      --lang python \
-      --exclude ".*test.*" --exclude ".*__pycache__.*"
-    ```
-
-    To also scan vendored or third-party dependency source, add `--import-dir`:
-
-    ```bash
-    vet code scan --db code.db \
-      --app ./src \
-      --import-dir ./vendor
-    ```
+    In a terminal, the scan view shows an "AI and crypto" table under the findings.
   </Step>
-
-  <Step title="List the AI SDKs found">
-    Query the database for matches tagged `ai`. Each result shows the file, the line, and the matched call:
-
+  <Step title="List each AI capability">
     ```bash
-    vet code query --db code.db --tag ai
+    vet report capability list --tag ai
     ```
 
-    Narrow the results by language, vendor, or file path:
-
-    ```bash
-    vet code query --db code.db --tag ai --language python --limit 200
-    vet code query --db code.db --vendor OpenAI
-    vet code query --db code.db --file src/agents/
-    ```
-
-    Repeat `--tag` to filter on more than one tag:
-
-    ```bash
-    vet code query --db code.db --tag ai --tag crypto
-    ```
+    vet reads the saved scan and makes no new scan. Each code site has its own row.
   </Step>
 </Steps>
 
-## Generate the AI BOM
-
-To record the detections as a BOM, run a normal `vet` scan with the code analysis database:
+## Write the AI BOM in CycloneDX
 
 ```bash
-vet scan -D ./src --code code.db --report-cdx xbom.json
+vet scan ./app --report cyclonedx=../xbom.json
 ```
 
-`xbom.json` is a standard CycloneDX document that carries the code-analysis detections alongside the declared packages. Every AI component in it has the `ai` property, so downstream tooling can filter on it.
+Write the BOM outside the project directory, because vet reads a CycloneDX file in the project as an SBOM on the next scan.
 
-## Read the AI BOM
-
-AI SDK calls detected in your code appear as standalone components with an `xbom:` bom-ref. The signature's vendor becomes the publisher, the `ai` property marks the component, and each occurrence records where the call sits in your source. This component records an Anthropic client constructed on line 3 of `src/app.py`:
+Each AI capability is a component with a `bom-ref` that starts with `xbom:`. The vendor is the publisher. The property `safedep:tag` with the value `ai` marks an AI component. The evidence lists each call, with its file, line and called function:
 
 ```json
 {
-  "bom-ref": "xbom:anthropic.client",
+  "bom-ref": "xbom:openai.client",
   "type": "library",
-  "name": "Anthropic API - AI client",
-  "publisher": "Anthropic",
-  "evidence": {
-    "occurrences": [
-      {
-        "location": "src/app.py",
-        "line": 3,
-        "additionalContext": "anthropic//Anthropic"
-      }
-    ]
-  },
+  "manufacturer": { "name": "OpenAI" },
+  "publisher": "OpenAI",
+  "name": "OpenAI - AI client",
+  "description": "OpenAI client",
   "properties": [
-    { "name": "ai", "value": "true" }
-  ]
-}
-```
-
-`additionalContext` shows the matched call in the analyzer's namespace notation, with `//` separating the module path from the symbol. Detection follows calls, so an SDK that is imported but never called produces no component.
-
-If you scan vendored dependency source through `--import-dir`, `vet` attempts to attach those detections to the corresponding declared package instead of a standalone component. The declared package then gets `source-code-analysis` evidence:
-
-```json
-{
-  "bom-ref": "pkg:pypi/openai@1.0.0",
+    { "name": "safedep:tag", "value": "ai" },
+    { "name": "safedep:tag", "value": "text" },
+    { "name": "safedep:tag", "value": "llm" }
+  ],
   "evidence": {
     "identity": [
-      { "methods": [{ "technique": "source-code-analysis", "confidence": 1.0 }] }
+      {
+        "field": "name",
+        "methods": [{ "technique": "source-code-analysis", "confidence": 1 }],
+        "tools": ["vet"]
+      }
     ],
     "occurrences": [
-      { "location": "src/ai.py", "line": 42, "additionalContext": "openai//OpenAI" }
+      { "location": "src/chat.py", "line": 12, "offset": 5, "symbol": "openai//OpenAI" }
     ]
-  },
-  "properties": [
-    { "name": "ai", "value": "true" }
-  ]
+  }
 }
 ```
 
-More AI SDKs and libraries are added to `vet` xBOM coverage over time.
-
-### Filter the AI components
-
-The `ai` property makes the AI BOM easy to extract from the full document. With `jq`:
+To list the names of the AI components:
 
 ```bash
-jq '.components[] | select(.properties[]? | .name == "ai" and .value == "true") | .name' xbom.json
+jq -r '.components[] | select(any(.properties[]?; .name == "safedep:tag" and .value == "ai")) | .name' ../xbom.json
 ```
+
+The same BOM holds the packages of the scan. Detection follows calls, so an SDK that the code imports and never calls gives no AI component.
 
 <Note>
-Providers reached through the OpenAI-compatible mode of the `openai` SDK (DeepSeek and Moonshot document this as their official path) appear as OpenAI usage, because the code calls the `openai` SDK.
+A provider that the code reaches through the `openai` SDK, with an OpenAI-compatible API, shows as OpenAI, because the code calls the `openai` SDK.
 </Note>
 
-<Info>
-The signatures are community-maintained and embedded in `vet` at build time. Run `vet code validate` to verify that all signatures are well-formed.
-</Info>
+## Read the AI BOM in JSON
 
-## Run it in CI
-
-Generate the BOM on each build and keep it as an artifact:
-
-```yaml
-- name: Build code analysis database
-  run: vet code scan --app ./src --db code.db
-
-- name: Generate xBOM with AI components
-  run: vet scan -D ./src --code code.db --report-cdx xbom.json
+```bash
+vet scan ./app --report json=../vet.json
 ```
 
+Each capability is a record with `kind: capability`. The `capability` object has `id`, `vendor`, `product`, `service`, `tags` and `occurrences`. Each occurrence has `file`, `line` and `callee`.
+
+```bash
+jq '.records[] | select(.kind == "capability" and any(.capability.tags[]?; . == "ai")) | .capability' ../vet.json
+```
+
+## Block a new AI library in a pull request
+
+With `--base-ref`, each capability says whether the change adds or removes it. The `ai-bom-delta` control reports a new LLM SDK, agent framework or MCP library. This policy rule fails the gate on it:
+
+```yaml
+rules:
+  - id: no-new-ai-library
+    when: finding.control_id == "ai-bom-delta"
+    action: fail
+```
+
+```bash
+vet scan --base-ref origin/main --policy .github/vet/policy.yml
+```
+
+See [Gate a Scan with a Policy](/governance/vet/policy-gate).
+
+## Related
+
 <CardGroup cols={2}>
-  <Card title="CycloneDX SBOM" icon="file-code" href="/governance/cyclonedx-sbom">
-    Generate a standard CycloneDX SBOM with vet.
+  <Card title="Code Usage Analysis" icon="magnifying-glass" href="/governance/vet/code-analysis">
+    Turn on code usage and read its results.
   </Card>
-  <Card title="What is an SBOM?" icon="lightbulb" href="/concepts/sbom">
-    See how CycloneDX BOMs and xBOMs relate.
+  <Card title="Generate an SBOM" icon="file-lines" href="/governance/vet/dependency-inventory">
+    Write the packages of a scan as CycloneDX or JSON.
   </Card>
-  <Card title="Code Analysis" icon="magnifying-glass" href="/governance/vet/code-analysis">
-    Learn about the static analysis engine behind the xBOM.
+  <Card title="SBOM" icon="lightbulb" href="/concepts/sbom">
+    How an SBOM and an xBOM differ.
   </Card>
-  <Card title="Policy as Code" icon="shield" href="/reference/policy-as-code">
-    Enforce policies on detected components in CI/CD.
+  <Card title="Code Usage, AI and Crypto Inventory" icon="book" href="https://github.com/safedep/vet/blob/v2/docs/inventory.md">
+    The xBOM and the CBOM, in the vet repository.
   </Card>
 </CardGroup>

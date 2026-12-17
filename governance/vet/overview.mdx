@@ -1,46 +1,87 @@
 ---
-title: "Vet"
-description: "Vet is a free, open-source SCA scanner that finds malicious, vulnerable, and risky open-source dependencies in code and CI/CD."
+title: "vet"
+description: "vet is a free, open source scanner that finds malicious packages, vulnerabilities, risky workflows and the AI and crypto use in your code."
 ---
 
-[Vet](https://github.com/safedep/vet) is a free, open-source software composition analysis (SCA) scanner. It checks your open-source dependencies for malicious packages, known vulnerabilities, license issues, and weak project health, then lets you enforce policy on what it finds. Run it locally, in CI/CD, or against a whole repository.
+[vet](https://github.com/safedep/vet) finds supply chain risk before it gets to production. It scans a project directory, a git repository, a container image, an SBOM or one package. vet is free and open source under Apache 2.0. It works with no account and no API key.
 
-## What Vet does
+## What vet finds
 
-- **Scans many sources.** Vet scans a directory, a lockfile or an SBOM. It also scans container images, GitHub repositories and organizations, one package by its PURL, VS Code extensions, Homebrew packages and Agent Skills.
-- **Uses SafeDep package intelligence.** Vet uses vulnerability data from OSV, OpenSSF Scorecard data and the results of malicious package analysis.
-- **Enforces policy as code.** Write and version the policy with [CEL](/concepts/cel). Vet can fail a build when a package breaks the policy.
-- **Writes the report that you need.** Vet writes SARIF, JSON, Markdown, CSV, HTML, CycloneDX, GitLab, Bitbucket Code Insights and DefectDojo reports. It can also sync the results to SafeDep Cloud.
+Each finding comes from a control. A control has a stable id, a family and a default severity. `vet policy control list` prints the controls of your build.
+
+| Risk | Examples of what vet reports |
+|---|---|
+| Attacks | A [malicious package](/concepts/malicious-package), a script hidden in a font or after a run of spaces, a payload in invisible Unicode characters, a suspicious command in an agent config, an action pinned to a commit outside its repository |
+| Vulnerabilities | A known [vulnerability](/concepts/vulnerability) of a package, with its reach: whether your code imports or calls the package |
+| Licenses | A license that your allow list or deny list rejects, and a license that changes on an upgrade |
+| Package hygiene and reputation | A version inside the dependency cooldown, a typosquat, a deprecated package, a lockfile entry from an untrusted registry |
+| GitHub Actions workflows | A dangerous trigger, a template injection, an action that is not pinned to a commit SHA |
+| AI and crypto inventory | The LLM SDKs, agent frameworks and MCP libraries that your code calls, and the algorithms, protocols and certificates that it uses |
+
+For the full list of controls, see [controls.md](https://github.com/safedep/vet/blob/v2/docs/controls.md) in the vet repository.
+
+A plain scan reports the findings and exits 0. A policy or `--fail-on` makes the scan a gate that fails a build.
 
 ## Get started
 
+Follow these pages in order.
+
 <CardGroup cols={2}>
-  <Card title="Vet Quickstart" icon="rocket" href="/governance/vet/quickstart">
-    Scan your first project in minutes.
+  <Card title="Quickstart" icon="rocket" href="/governance/vet/quickstart">
+    Install vet and scan your first project.
   </Card>
-  <Card title="GitHub Actions" icon="github" href="/governance/integrations/github-code-scanning">
-    Scan each push and pull request with the vet GitHub Action.
+  <Card title="Gate a Scan with a Policy" icon="shield-check" href="/governance/vet/policy-gate">
+    Write the rules that fail a build.
   </Card>
-  <Card title="Generate an SBOM" icon="file-lines" href="/governance/cyclonedx-sbom">
-    Write a CycloneDX SBOM with the security findings.
+  <Card title="Read and Compare Saved Scans" icon="clock-rotate-left" href="/governance/vet/saved-scans">
+    Show, list and compare scans with no new scan.
   </Card>
-  <Card title="Scan an SBOM" icon="boxes-stacked" href="/governance/vet/dependency-inventory">
-    Scan an SBOM that your build tool generates.
+  <Card title="Code Usage Analysis" icon="magnifying-glass" href="/governance/vet/code-analysis">
+    See which dependencies your code imports and calls.
+  </Card>
+  <Card title="Generate an SBOM" icon="file-lines" href="/governance/vet/dependency-inventory">
+    Write a CycloneDX SBOM or a JSON inventory of your dependencies.
   </Card>
   <Card title="Detect Shadow AI in Code" icon="robot" href="/governance/shadow-ai-detection">
-    Make an AI BOM of the AI SDKs and services that your code uses.
-  </Card>
-  <Card title="Code Analysis" icon="magnifying-glass" href="/governance/vet/code-analysis">
-    Prioritize findings by which dependencies your code actually uses.
-  </Card>
-  <Card title="MDM Deployment" icon="laptop" href="/governance/vet/mdm/overview">
-    Install and manage vet across endpoint fleets.
-  </Card>
-  <Card title="Filtering & Policy" icon="filter" href="/reference/filtering">
-    Query results and enforce policy with CEL.
+    List the AI SDKs and frameworks that your code calls.
   </Card>
 </CardGroup>
 
-<div style={{textAlign: 'center'}}>
-    <img src="/images/vet/vet-demo.gif" alt="vet scanning a project" style={{maxWidth: '100%', height: 'auto'}} />
-</div>
+## Run vet in CI/CD
+
+<CardGroup cols={2}>
+  <Card title="Block Malicious Packages in Pull Requests" icon="github" href="/package-security/vet/github-actions">
+    Add the vet GitHub Action to a repository.
+  </Card>
+  <Card title="GitHub Code Scanning" icon="shield-halved" href="/governance/integrations/github-code-scanning">
+    Upload the findings as SARIF.
+  </Card>
+  <Card title="GitLab" icon="gitlab" href="/governance/integrations/gitlab">
+    Scan in GitLab CI.
+  </Card>
+  <Card title="Bitbucket" icon="bitbucket" href="/governance/integrations/bitbucket">
+    Scan in Bitbucket Pipelines.
+  </Card>
+</CardGroup>
+
+## Run vet on a fleet
+
+<CardGroup cols={2}>
+  <Card title="MDM Deployment" icon="laptop" href="/governance/vet/mdm/overview">
+    Install vet and run its tasks on managed machines.
+  </Card>
+  <Card title="Installed Packages" icon="box" href="/governance/cloud/endpoint-hub/installed-packages">
+    Find a package version across developer machines in SafeDep Cloud.
+  </Card>
+</CardGroup>
+
+## Reference
+
+<CardGroup cols={2}>
+  <Card title="vet Policy" icon="file-code" href="/reference/vet-policy">
+    The keys, rule scopes and suppressions of a policy file.
+  </Card>
+  <Card title="Command Reference" icon="terminal" href="https://github.com/safedep/vet/blob/v2/docs/cmd/README.md">
+    Every command, with its flags, examples and exit codes.
+  </Card>
+</CardGroup>

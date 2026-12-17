@@ -1,121 +1,145 @@
 ---
-title: "Vet Quickstart"
+title: "vet Quickstart"
 sidebarTitle: "Quickstart"
-description: 'Get started with Vet in under 5 minutes'
+description: "Install vet, scan a project, a package, an image and a repository, read the findings, fail a build and write a report file."
 ---
 
-<Info>
-For SafeDep Cloud, refer to [Cloud Quickstart](/governance/cloud/quickstart)
-</Info>
+import InstallVet from '/snippets/install-vet.mdx';
 
-Use [SafeDep Vet](https://github.com/safedep/vet) to detect security risks and apply policy-based controls that block vulnerable or malicious open source dependencies.
+This tutorial installs vet and runs your first scans. You need no account and no API key.
 
-## Installation
+## Install vet
 
-<AccordionGroup>
-  <Accordion icon="beer-mug" title="Homebrew (macOS/Linux)">
+<InstallVet />
+
+## Scan a project
+
+<Steps>
+  <Step title="Go to a project directory">
+    Use a project with a lockfile, such as `package-lock.json`, `poetry.lock` or `go.sum`.
+
     ```bash
-    brew tap safedep/tap
-    brew install safedep/tap/vet
+    cd /path/to/project
     ```
-  </Accordion>
-  
-  <Accordion icon="docker" title="Container Image">
+  </Step>
+  <Step title="Run the scan">
     ```bash
-    docker run --rm -it ghcr.io/safedep/vet:latest version
+    vet scan
     ```
-  </Accordion>
-  
-  <Accordion icon="download" title="Pre-built Binary">
-    Download a pre-built binary suitable for your OS at [GitHub Releases](https://github.com/safedep/vet/releases)
-  </Accordion>
-</AccordionGroup>
 
-For additional installation options, see [Vet's README](https://github.com/safedep/vet).
+    With no target, vet scans the current directory. To scan another directory, give its path, as in `vet scan ./app`.
+  </Step>
+</Steps>
 
-## Running Your First Scan
+vet finds each lockfile and manifest, and the GitHub Actions workflows. It checks each package for malware, known vulnerabilities and other risks. It also reads the source files to find which packages your code imports.
 
-Scan a source code repository, auto-discovering well-known manifest files:
+## Read the terminal view
+
+In a terminal, vet shows a table of findings. The most severe findings come first, and the findings of attacks, such as malware, come before all others. Each row has a short finding ID.
+
+To show one finding with its evidence and its fix, give its ID:
 
 ```bash
-vet scan -D /path/to/dir
+vet report finding show f-7c2a
 ```
 
-<img src="/images/vet/vet-scan-directory.png" alt="vet scanning a directory" />
-
-### Other scanning options
-
-<AccordionGroup>
-  <Accordion icon="file" title="Scan a single file">
-    ```bash
-    vet scan -M package-lock.json
-    ```
-  </Accordion>
-  
-  <Accordion icon="link" title="Scan a PURL">
-    ```bash
-    vet scan --purl pkg:npm/express@4.18.2
-    ```
-  </Accordion>
-  
-  <Accordion icon="java" title="Scan a Java JAR file">
-    ```bash
-    vet scan -M /path/to/my-app.jar
-    ```
-  </Accordion>
-  
-  <Accordion icon="docker" title="Scan an OCI image">
-    ```bash
-    vet scan --image ghcr.io/safedep/vet:latest
-    ```
-  </Accordion>
-</AccordionGroup>
-
-For more scanning options, see [Vet's README](https://github.com/safedep/vet).
-
-## Policy as Code
-
-`vet` supports a [CEL](https://cel.dev/)-based policy language for identifying risks. Scan and fail on critical or high vulnerabilities:
+vet saves each scan. To show every finding of the last scan, with no new scan, run this command:
 
 ```bash
-vet scan -D /path/to/dir \
-  --filter '(vulns.critical.size() > 0) || (vulns.high.size() > 0)' \
-  --filter-fail
+vet report show --all
 ```
 
-### Advanced Policy Configuration
+## Scan other targets
 
-Combine multiple CEL queries into a policy suite ([example](https://github.com/safedep/vet/blob/main/samples/filter-suites/fs-generic.yml)) and audit your application:
+<Tabs>
+  <Tab title="A package">
+    Give a [package URL](https://github.com/package-url/purl-spec):
+
+    ```bash
+    vet scan pkg:npm/left-pad@1.3.0
+    ```
+  </Tab>
+  <Tab title="A container image">
+    Give an image from a registry with the `oci://` prefix, or an image `.tar` file:
+
+    ```bash
+    vet scan oci://alpine:3.20
+    vet scan image.tar
+    ```
+  </Tab>
+  <Tab title="A git repository">
+    Give the repository URL. vet makes a shallow clone.
+
+    ```bash
+    vet scan https://github.com/safedep/vet
+    ```
+  </Tab>
+  <Tab title="An SBOM">
+    Give a CycloneDX or SPDX file:
+
+    ```bash
+    vet scan bom.cdx.json
+    ```
+  </Tab>
+</Tabs>
+
+## Fail a build
+
+A plain scan reports the findings and exits 0. To make the scan fail, set a gate with `--fail-on`.
 
 ```bash
-vet scan -D /path/to/dir \
-  --filter-suite /path/to/policy.yml \
-  --filter-fail
+vet scan --fail-on high
 ```
 
-## Setup CI/CD Guardrails
+vet exits 1 when a finding has the severity `high` or `critical`. The values are `critical`, `high`, `medium`, `low`, `info` and `attacks`.
 
-`vet` includes a native [GitHub Action](https://github.com/safedep/vet-action) for policy-driven guardrails against risky OSS components.
+To fail only on attacks, such as a malicious package, use `attacks`. Each other finding warns.
 
-<img src="/images/vet-guardrails.png" alt="vet guardrails in GitHub" />
+```bash
+vet scan --fail-on attacks
+```
+
+| Exit code | Meaning |
+|---|---|
+| 0 | The gate passed, or no gate is set. |
+| 1 | The gate failed. |
+| 2 | A flag, the target, the config or the policy is not valid. No scan ran. |
+| 3 | The scan or a report write failed. |
+
+To decide the gate rule by rule, write a policy. See [Gate a Scan with a Policy](/governance/vet/policy-gate).
+
+## Write a report file
+
+`--report FORMAT=PATH` writes the report to a file. You can repeat the flag to write more than one format from one scan.
+
+```bash
+vet scan --report json=vet.json --report markdown=vet.md
+```
+
+| Format | Use |
+|---|---|
+| `json`, `jsonl` | Programs |
+| `sarif` | GitHub code scanning and other SARIF tools |
+| `markdown` | A job summary or a comment |
+| `cyclonedx` | An SBOM with the findings, and the AI and crypto inventory |
+| `gitlab` | A GitLab dependency scanning report |
+| `bitbucket` | A Bitbucket Code Insights report |
+
+To write one format to stdout, use `-o`, as in `vet scan -o json`. For the full list of formats, see [output.md](https://github.com/safedep/vet/blob/v2/docs/output.md) in the vet repository.
+
+## Next steps
 
 <CardGroup cols={2}>
-  <Card title="GitHub Integration" icon="github" href="/governance/integrations/github-code-scanning">
-    Set up Vet with GitHub Actions and Code Scanning
+  <Card title="Gate a Scan with a Policy" icon="shield-check" href="/governance/vet/policy-gate">
+    Write the rules that fail a build.
   </Card>
-  <Card title="GitLab Integration" icon="gitlab" href="/governance/integrations/gitlab">
-    Integrate Vet with GitLab CI/CD pipelines
+  <Card title="Read and Compare Saved Scans" icon="clock-rotate-left" href="/governance/vet/saved-scans">
+    Show, list and compare scans with no new scan.
   </Card>
-  <Card title="Policy Configuration" icon="shield-check" href="/reference/policy-as-code">
-    Learn advanced policy configuration with CEL
+  <Card title="Block Malicious Packages in Pull Requests" icon="github" href="/package-security/vet/github-actions">
+    Run vet on each pull request.
   </Card>
-  <Card title="Cloud Platform" icon="cloud" href="/governance/cloud/quickstart">
-    Scale across your organization with SafeDep Cloud
+  <Card title="Command Reference" icon="terminal" href="https://github.com/safedep/vet/blob/v2/docs/cmd/README.md">
+    Every command, with its flags and exit codes.
   </Card>
 </CardGroup>
-
-## What's Next?
-
-- See the [Vet GitHub Repository](https://github.com/safedep/vet) for the latest documentation on usage and advanced features.
-
-- For `vet`'s complete commands, sub-commands, flags, and usage documentation, see the [Vet CLI Reference Manual](https://safedep.github.io/vet).

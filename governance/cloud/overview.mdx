@@ -3,7 +3,7 @@ title: "SafeDep Cloud"
 description: "The control plane, data lake, and intelligence layer that runs SafeDep's open source tools across a team or an organization."
 ---
 
-SafeDep Cloud is the software supply chain security platform built on SafeDep's open source tools. Every feature of [PMG](/package-security/pmg/overview), [Vet](/governance/vet/overview), and [xBom](/governance/xbom/overview) is open source. You can read the code and verify what each tool does before you run it.
+SafeDep Cloud is the software supply chain security platform built on SafeDep's open source tools. Every feature of [PMG](/package-security/pmg/overview), [vet](/governance/vet/overview), and [xBom](/governance/xbom/overview) is open source. You can read the code and verify what each tool does before you run it.
 
 One developer needs only the tools. A team can deploy the tools by hand and write its own reporting. SafeDep Cloud does this work for a team or an organization:
 
@@ -17,7 +17,7 @@ You own your data. The [SafeDep Cloud API](/reference/api-introduction) gives yo
 **Plans.** The Free plan covers public repositories. It does not include:
 
 - Pull request scans on private repositories.
-- Sync of vet scan results, and on-demand repository scans.
+- On-demand repository scans.
 - More than 3 members in a tenant. A pending invitation counts as a member.
 - MCP package checks past a monthly quota.
 
@@ -38,8 +38,8 @@ The Team and Enterprise plans include all four.
 ## Govern across your fleet
 
 <CardGroup cols={2}>
-  <Card title="Cloud Sync" icon="arrows-rotate" href="/governance/cloud/sync">
-    Sync Vet scan data and policy violations to Cloud for centralized query and reporting.
+  <Card title="Installed Packages" icon="box" href="/governance/cloud/endpoint-hub/installed-packages">
+    See the package versions that vet finds on each developer machine.
   </Card>
   <Card title="Endpoint Hub" icon="server" href="/governance/cloud/endpoint-hub/overview">
     See AI tooling and package activity across developer machines, CI runners, and agent sandboxes.

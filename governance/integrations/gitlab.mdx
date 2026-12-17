@@ -1,205 +1,70 @@
 ---
-title: GitLab Dependency Scanning
+title: Scan Dependencies in GitLab CI
 sidebarTitle: "GitLab CI"
-description: "Native GitLab integration for dependency security scanning with Vet."
+description: "Run vet in GitLab CI, fail the job on a gate, and show the findings as a GitLab dependency scanning report."
 ---
 
-`vet` integrates with GitLab Dependency Scanning to detect malicious and vulnerable dependencies on every push and merge request.
+import InstallVet from '/snippets/install-vet.mdx';
 
-<iframe 
-  width="100%" 
-  height="315" 
-  src="https://www.youtube.com/embed/3FwcVVR9-1c?si=EyqimClJRLCFftnB" 
-  title="GitLab Dependency Scanning with vet" 
-  frameBorder="0" 
-  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" 
-  allowFullScreen
-></iframe>
-
-## Prerequisites
-
-<CardGroup cols={2}>
-  <Card title="GitLab Account" icon="gitlab">
-    You need an active GitLab account with access to your project
-  </Card>
-  <Card title="Ultimate Plan" icon="crown">
-    You need a GitLab Group with the Ultimate Plan for security scanning features
-  </Card>
-</CardGroup>
+vet writes a GitLab dependency scanning report. GitLab reads the report from a job artifact and shows the findings in the pipeline and in the vulnerability report of the project.
 
 <Info>
-Security scanning features are only available to GitLab Ultimate plans. Free users can still use the **Vet CI component** to find vulnerabilities and check policy violations. See the [demo video](https://www.youtube.com/watch?v=QJfSRc4p-z4) for free usage.
+  GitLab shows dependency scanning reports only on the GitLab Ultimate tier. On another tier, the job still runs, and the gate still fails the job.
 </Info>
 
-## Quick Setup
+## Add the job
 
-### 1. Enable CI on Your Project
+<Steps>
+  <Step title="Make vet available to the job">
+    The job runs `vet`. Use an image that has vet, or install vet in the job:
 
-Create a `.gitlab-ci.yml` file in the root of your project:
+    <InstallVet />
+  </Step>
 
-```bash
-touch .gitlab-ci.yml
-```
+  <Step title="Add the job to .gitlab-ci.yml">
+    ```yaml .gitlab-ci.yml
+    vet:
+      script:
+        - vet scan . --fail-on critical --report gitlab=gl-dependency-scanning-report.json
+      artifacts:
+        when: always
+        reports:
+          dependency_scanning: gl-dependency-scanning-report.json
+    ```
 
-### 2. Add Vet as a CI Component
+    `when: always` uploads the report also when the gate fails the job.
+  </Step>
 
-Add the following to your `.gitlab-ci.yml` file:
+  <Step title="Commit and push">
+    The next pipeline runs the `vet` job.
+  </Step>
+</Steps>
 
-```yaml
-include:
-  - component: gitlab.com/safedep/ci-components/vet/scan@v1.5.1
-```
+## Set the gate
 
-Commit and push to trigger your first scan.
+A plain scan reports and exits 0. A gate makes vet exit 1 when it fails, and GitLab then fails the job.
 
-## Viewing Results
+- `--fail-on critical` fails on each finding at that severity or above. Use another severity, such as `high`, for a stricter gate.
+- `--fail-on attacks` fails only on an attack, such as a malicious package.
+- `--policy FILE` fails on each finding that a `fail` rule of the policy matches. See [Gate a scan with a policy](/governance/vet/policy-gate).
 
-Once configured, the `vet` job appears in your pipeline with a security tab.
+vet exits 2 on a usage or config error, and 3 on a runtime error.
 
-<img src="/images/gitlab/pipeline.png" alt="GitLab Pipeline with vet" />
+## Scan only the change
 
-View vulnerabilities and malware findings in the security tab.
-
-<img src="/images/gitlab/vuls.png" alt="GitLab Security Vulnerabilities" />
-
-Access detailed reports at **Project > Secure > Vulnerability Report**.
-
-<img src="/images/gitlab/dashboard.png" alt="GitLab Vulnerability Dashboard" />
-
-## Configuration Options
-
-### Cloud Sync Integration
-
-vet scan sync needs the SafeDep Cloud Team or Enterprise plan. See [pricing](https://safedep.io/pricing).
-
-Enable [SafeDep Cloud](/governance/cloud/quickstart) synchronization:
-
-```yaml
-include:
-  - component: gitlab.com/safedep/ci-components/vet/scan@v1.5.1
-    inputs:
-      cloud: true
-      cloud-key: $SAFEDEP_CLOUD_API_KEY
-      cloud-tenant: $SAFEDEP_CLOUD_TENANT_DOMAIN
-```
-
-<Warning>
-Store `SAFEDEP_CLOUD_API_KEY` and `SAFEDEP_CLOUD_TENANT_DOMAIN` as GitLab CI/CD variables for security.
-</Warning>
-
-### Policy Configuration
-
-Use custom policies for advanced filtering:
-
-```yaml
-include:
-  - component: gitlab.com/safedep/ci-components/vet/scan@v1.5.1
-    inputs:
-      policy: '.gitlab/vet/policy.yml'
-```
-
-The CI job fails if any policy violations are found. Check the logs to identify which policies were violated.
-
-### Version Control
-
-Specify which version of `vet` to use:
-
-```yaml
-include:
-  - component: gitlab.com/safedep/ci-components/vet/scan@v1.5.1
-    inputs:
-      version: v1.9.0
-```
-
-<Note>
-These are two independent versions. The component tag (`@v1.5.1`) pins the GitLab CI component, and the `version` input pins the `vet` binary the component downloads and runs.
-</Note>
-
-### Trusted Registries
-
-Configure trusted registry URLs for package verification:
-
-```yaml
-include:
-  - component: gitlab.com/safedep/ci-components/vet/scan@v1.5.1
-    inputs:
-      trusted-registries:
-        - https://registry.npmjs.org
-        - https://pypi.org
-```
-
-### Artifact Access
-
-Control who can access scan artifacts:
-
-```yaml
-include:
-  - component: gitlab.com/safedep/ci-components/vet/scan@v1.5.1
-    inputs:
-      artifact-access: 'developer'  # Options: all, developer, none
-```
-
-<Warning>
-Only use `all` if you are comfortable exposing security scan results publicly.
-</Warning>
-
-## Advanced Examples
-
-### Multi-Stage Pipeline
-
-```yaml
-stages:
-  - security
-  - build
-  - deploy
-
-include:
-  - component: gitlab.com/safedep/ci-components/vet/scan@v1.5.1
-    inputs:
-      stage: security
-      policy: '.gitlab/security-policy.yml'
-      cloud: true
-      cloud-key: $SAFEDEP_CLOUD_API_KEY
-      cloud-tenant: $SAFEDEP_CLOUD_TENANT_DOMAIN
-
-build:
-  stage: build
-  script:
-    - echo "Building application..."
-  needs: ["vet"]
-```
-
-### Conditional Scanning
-
-```yaml
-include:
-  - component: gitlab.com/safedep/ci-components/vet/scan@v1.5.1
-    rules:
-      - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      - if: $CI_COMMIT_BRANCH == "main"
-```
-
-## Troubleshooting
-
-<AccordionGroup>
-  <Accordion title="Security Tab Not Visible">
-    Ensure your GitLab plan includes security scanning features. Ultimate plan is required for the security dashboard.
-  </Accordion>
-  
-  <Accordion title="CI Component Not Found">
-    Verify you're using the correct component path and version. Check the [GitLab Component Catalog](https://gitlab.com/explore/catalog/safedep/ci-components/vet) for the latest version.
-  </Accordion>
-  
-  <Accordion title="Policy Violations Failing Build">
-    This is expected behavior when violations are found. Review the job logs to see which policies were violated, then fix the issues or adjust your policy configuration.
-  </Accordion>
-</AccordionGroup>
+In a merge request pipeline, add `--base-ref` with the target branch, such as `--base-ref origin/main`. vet then reports only the packages and the workflows that the change adds or modifies. The checkout needs the history of the target branch.
 
 <CardGroup cols={2}>
-  <Card title="GitLab Component" icon="gitlab" href="https://gitlab.com/explore/catalog/safedep/ci-components/vet">
-    View complete configuration options and examples
+  <Card title="Gate a Scan with a Policy" icon="file-shield" href="/governance/vet/policy-gate">
+    Write a policy and test it on a saved scan.
   </Card>
-  <Card title="Report Issues" icon="bug" href="https://gitlab.com/safedep/ci-components/vet/-/issues">
-    Report bugs or request improvements
+  <Card title="vet Quickstart" icon="rocket" href="/governance/vet/quickstart">
+    Run your first scan on your machine.
+  </Card>
+  <Card title="vet CI guide" icon="book" href="https://github.com/safedep/vet/blob/v2/docs/ci.md">
+    See the exit codes and the examples for each CI platform.
+  </Card>
+  <Card title="Other CI Platforms" icon="code-branch" href="/governance/integrations/overview">
+    Run vet in GitHub Actions and Bitbucket Pipelines.
   </Card>
 </CardGroup>

@@ -1,47 +1,43 @@
 ---
 title: "Deploy vet with MDM"
 sidebarTitle: "Deploy to a Fleet"
-description: "Install, update, and remove vet across macOS and Linux fleets, then add optional visibility tasks through your MDM."
+description: "Install vet on macOS and Linux fleets, and run a daily vet endpoint audit through your MDM to send each machine's inventory to SafeDep Cloud."
 ---
 
-Use your MDM to install, update, and remove `vet` across managed macOS and Linux endpoints. After `vet` is in place, you can add a separate MDM task to collect endpoint inventory and sync it to SafeDep Cloud.
+import InstallVet from '/snippets/install-vet.mdx';
 
-This guide works with any MDM that can deploy a package or run shell commands, such as Jamf, Intune, JumpCloud, Mosyle, or Kandji.
+Use your MDM to install vet on managed macOS and Linux endpoints. Then add a separate MDM task that runs `vet endpoint audit` each day. The audit finds the AI tools, MCP servers, agent skills, IDE extensions and installed packages of each machine, and sends them to SafeDep Cloud.
 
-Use this guide for two jobs:
-
-1. Make `vet` available on each managed endpoint.
-2. Run optional endpoint inventory on a schedule.
+This guide works with any MDM that can deploy a package or run shell commands, such as Jamf, Intune, JumpCloud, Mosyle or Kandji.
 
 <Note>
-  Installing `vet` does not require a SafeDep account. SafeDep Cloud credentials are required only when you want endpoint inventory in SafeDep Cloud. Inventory sync from an MDM fleet needs the Enterprise plan. See [pricing](https://safedep.io/pricing).
+  vet needs no SafeDep account. To send the inventory to SafeDep Cloud, you need the SafeDep Cloud **Team** or **Enterprise** plan. See [pricing](https://safedep.io/pricing).
 </Note>
+
+`safedep setup install` of the SafeDep CLI sets up one user on one machine. For a fleet, use the steps on this page.
 
 ## Before you start
 
 You need:
 
-- An MDM policy that can run a shell command, or deploy a package.
+- An MDM policy that can run a shell command or deploy a package.
 - Administrator access on the target endpoints.
 - A small test device group for the first deployment.
-- A way to install vet with Homebrew, npm or a pre-built binary. This page covers each method.
 
-Use the same install method for installation, updates, and removal. Do not mix package managers on the same endpoint.
-
-If you plan to run scheduled inventory as root, install `vet` in a system path or make sure the MDM job can resolve `vet` from `PATH`. The pre-built binary is the most predictable option for this case.
+Use the same install method to install, update and remove vet. Do not mix install methods on the same endpoint.
 
 ## Install vet
 
-Choose the method that matches the software already managed on your endpoints.
+An MDM task often runs as root, with a short `PATH`. Install the release binary in `/usr/local/bin`, so that the audit script finds it.
 
-<Tabs>
-  <Tab title="Pre-built binary">
-    Use this for the most predictable MDM deployment.
-
-    Download the archive for each operating system and architecture from [vet releases](https://github.com/safedep/vet/releases). Verify it with the published `checksums.txt` file, then add the extracted `vet` binary to your MDM package.
-
-    Install the binary in a system path:
-
+<Steps>
+  <Step title="Get the release binary">
+    Download the archive for each operating system and architecture from the [vet releases page](https://github.com/safedep/vet/releases). Verify each archive with its `checksums.txt` file. For the steps, see [Release binaries](https://github.com/safedep/vet/blob/v2/docs/install.md#release-binaries).
+  </Step>
+  <Step title="Add the binary to your MDM package">
+    Extract the `vet` binary and add it to your MDM package.
+  </Step>
+  <Step title="Install the binary in a system path">
     <Tabs>
       <Tab title="macOS">
         ```sh
@@ -56,104 +52,63 @@ Choose the method that matches the software already managed on your endpoints.
         ```
       </Tab>
     </Tabs>
-  </Tab>
-  <Tab title="Homebrew (macOS and Linux)">
-    Use this when Homebrew is already managed on the endpoint. Run the command in the user context that owns the Homebrew installation. Do not run Homebrew as root.
+  </Step>
+</Steps>
 
-    ```sh
-    brew install safedep/tap/vet
-    ```
-  </Tab>
-  <Tab title="npm">
-    Use this when Node.js and npm are already managed on the endpoint.
+<Accordion title="Install vet with a package manager">
+  Use a package manager only when your MDM already manages it in the user context. Do not run Homebrew as root.
 
-    ```sh
-    npm install -g @safedep/vet
-    ```
-  </Tab>
-</Tabs>
+  <InstallVet />
+</Accordion>
 
 ## Verify the install
 
-Assign the install policy to your test group first. After the policy runs, verify the installation:
+Assign the install policy to your test group first. After the policy runs, run these commands on an endpoint:
 
 ```sh
 command -v vet
 vet version
+vet doctor
 ```
 
-The first command must return the managed `vet` path. The second command must return the installed version.
+The first command must return the managed vet path. The second command must return the version that you deployed. `vet doctor` checks the state, the config, the credentials and the endpoints.
 
 ## Update vet
 
-Update `vet` through the same MDM policy and install method:
-
-<Tabs>
-  <Tab title="Pre-built binary">
-    Download and verify the required release, then replace the managed `vet` binary in your MDM package. Re-run the install policy to replace `/usr/local/bin/vet` on macOS and Linux.
-  </Tab>
-  <Tab title="Homebrew (macOS and Linux)">
-    ```sh
-    brew upgrade safedep/tap/vet
-    ```
-  </Tab>
-  <Tab title="npm">
-    ```sh
-    npm install -g @safedep/vet@latest
-    ```
-  </Tab>
-</Tabs>
-
-Run `vet version` after the update and confirm that it reports the expected version.
+Download and verify the new release, then replace the `vet` binary in your MDM package. Run the install policy again to replace `/usr/local/bin/vet`. Then run `vet version` and make sure that it shows the new version.
 
 ## Uninstall vet
 
-Disable any MDM tasks that run `vet` before you remove the CLI. Then use the uninstall command that matches the install method.
+Disable each MDM task that runs vet before you remove vet. Then remove the binary:
 
-<Tabs>
-  <Tab title="Pre-built binary">
-    ```sh
-    rm -f /usr/local/bin/vet
-    ```
-  </Tab>
-  <Tab title="Homebrew (macOS and Linux)">
-    ```sh
-    brew uninstall safedep/tap/vet
-    ```
-  </Tab>
-  <Tab title="npm">
-    ```sh
-    npm uninstall -g @safedep/vet
-    ```
-  </Tab>
-</Tabs>
+```sh
+rm -f /usr/local/bin/vet
+```
 
-Run `command -v vet` after removal. It must not return a path.
+Run `command -v vet`. It must not return a path.
 
-## Run endpoint inventory with your MDM
+## Run the audit with your MDM
 
-Installing `vet` makes the CLI available, but it does not schedule scans. Deploy endpoint inventory as a separate MDM task. This keeps installation, credentials, and schedules independent.
+The install policy does not run an audit. Deploy the audit as a separate MDM task, so that the install, the credentials and the schedule stay independent.
 
-The current fleet script is [`vet_endpoint_scan.sh`](https://github.com/safedep/vet/blob/main/scripts/mdm/vet_endpoint_scan.sh). It supports macOS and Linux. The script runs `vet endpoint scan` and collects AI tools, coding agents, MCP servers, and agent skills.
+The fleet script is [`vet_endpoint_scan.sh`](https://github.com/safedep/vet/blob/v2/scripts/mdm/vet_endpoint_scan.sh). It runs on macOS and Linux. It runs `vet endpoint audit` for each user. It finds vet on `PATH`, then in `/usr/local/bin` and `/opt/homebrew/bin`.
 
 <Steps>
   <Step title="Deploy the script">
-    Download the script from the `vet` repository and deploy it to a managed path on each endpoint. Make the file executable.
+    Download the script from the vet repository and deploy it to a managed path on each endpoint. Make the file executable:
 
     ```sh
     chmod 0755 /path/to/vet_endpoint_scan.sh
     ```
-
-    The script expects `vet` to already be installed on the endpoint.
   </Step>
-  <Step title="Choose local-only or cloud sync">
-    Run the script with no credentials for local-only inventory:
+  <Step title="Pass the credentials">
+    Run the script with no variables to audit each machine with no credentials from the script:
 
     ```sh
     /path/to/vet_endpoint_scan.sh
     ```
 
-    For SafeDep Cloud sync, create an API key and get your Tenant ID from [SafeDep Cloud settings](https://app.safedep.io/settings/api-keys). Store both values in your MDM secret store, then pass them as environment variables:
+    To send the inventory to SafeDep Cloud, create an API key and copy your tenant ID on the [API keys settings page](https://app.safedep.io/settings/api-keys). Keep both values in your MDM secret store. Pass them to the script as environment variables:
 
     ```sh
     SAFEDEP_API_KEY="<api-key>" \
@@ -161,42 +116,59 @@ The current fleet script is [`vet_endpoint_scan.sh`](https://github.com/safedep/
     /path/to/vet_endpoint_scan.sh
     ```
 
-    Cloud sync starts only when both variables are set. If neither variable is set, the script runs local-only. Do not set only one variable.
+    Set both variables or neither. If you set only one, the script stops with an error. The script gives the credentials to each audit on stdin, so other users of the machine cannot see them in the process list.
   </Step>
-  <Step title="Choose the execution context">
-    Run the script as root to scan every local human account on the machine. Use this mode for shared devices or when you want endpoint-wide coverage.
+  <Step title="Choose the user context">
+    Run the script as root to audit each local user of the machine. On Linux, the script audits each account with a UID of `UID_MIN` or more, a home under `/home` and a login shell. On macOS, it audits each local account with a UID of 500 or more and a home under `/Users`.
 
-    Run the script as the signed-in user to scan only that user. Use this mode when you want the user's full `PATH`, especially for CLI tool discovery on macOS.
+    Run the script as the signed-in user to audit only that user. The audit then uses the full `PATH` of the user, so it finds more AI CLI tools. Use this mode on macOS for the most complete list of CLI tools.
   </Step>
-  <Step title="Add optional scan flags">
-    Pass extra flags at the end when you want to narrow the inventory or reduce output. The script forwards them to `vet endpoint scan`.
+  <Step title="Add audit flags">
+    The script gives each extra argument to `vet endpoint audit`. For example, to write the report as JSON:
 
     ```sh
-    /path/to/vet_endpoint_scan.sh --silent --kind ai-tool
+    /path/to/vet_endpoint_scan.sh -o json
     ```
-  </Step>
-  <Step title="Assign a schedule">
-    Assign the inventory policy to your test group first. Then choose the schedule that matches how often you want the inventory refreshed.
 
-    Keep this policy separate from the install policy. The script continues to the next user if one user scan fails and reports the final result in the MDM job output.
+    For each flag, see [vet endpoint audit](https://github.com/safedep/vet/blob/v2/docs/cmd/endpoint-audit.md).
+  </Step>
+  <Step title="Set a daily schedule">
+    Assign the audit policy to your test group first. Run it each day. SafeDep Cloud shows a package version as installed for 35 days after the latest audit that reported it.
+
+    Keep this policy separate from the install policy. If the audit of one user fails, the script continues with the next user. It shows how many users it audited in the MDM job output.
   </Step>
   <Step title="Verify the result">
-    Review the MDM job output and confirm that the script found `vet` and scanned the expected users.
+    Look at the MDM job output. Make sure that the script found vet and audited the expected users.
 
-    If Cloud sync is enabled, open [SafeDep Cloud](https://app.safedep.io), select **Endpoints**, open the endpoint, and select the **AI Tools** tab. Confirm that the endpoint and its discovered items appear.
+    If you send the inventory to SafeDep Cloud, open [app.safedep.io](https://app.safedep.io) and select **Endpoints**. Select the endpoint. Make sure that the **Inventory** tab and the **Installed packages** tab show its tools and packages.
   </Step>
 </Steps>
 
-To remove this inventory task, disable the MDM policy and remove the managed script. This does not uninstall `vet`.
+To remove the audit task, disable the MDM policy and remove the script. This does not remove vet.
+
+## Turn off the sync on a machine
+
+vet reads the cloud config that all SafeDep tools share. If you install the shared managed file (`/etc/safedep/cloud.yml` on Linux), vet uses it in place of the user cloud file. Each of these keys turns off the sync of the inventory:
+
+| Key | Applies to |
+| --- | --- |
+| `cloud.enabled: false` | All SafeDep tools |
+| `tools.vet.cloud: false` | vet only |
+| `use_cases.inventory.enabled: false` | The inventory sync of all SafeDep tools |
+
+The audit still runs and keeps the inventory in the local report. For the other keys of the managed file, see [vet endpoint audit](https://github.com/safedep/vet/blob/v2/docs/cmd/endpoint-audit.md).
 
 <CardGroup cols={2}>
-  <Card title="vet installation options" icon="github" href="https://github.com/safedep/vet/blob/main/README.md#installation">
-    See how to install vet.
+  <Card title="Installed Packages" icon="box" href="/governance/cloud/endpoint-hub/installed-packages">
+    See the package versions on each machine
   </Card>
-  <Card title="vet MDM scripts" icon="code" href="https://github.com/safedep/vet/blob/main/scripts/mdm/README.md">
-    Get the current fleet scripts for macOS and Linux.
+  <Card title="Endpoint Inventory" icon="boxes-stacked" href="/governance/cloud/endpoint-hub/inventory">
+    See the AI tools, MCP servers and agent skills on each machine
   </Card>
-  <Card title="Endpoints inventory" icon="server" href="/governance/cloud/endpoint-hub/inventory">
-    Configure inventory sync and review discovered items.
+  <Card title="vet MDM scripts" icon="code" href="https://github.com/safedep/vet/blob/v2/scripts/mdm/README.md">
+    Read how the fleet script works on macOS and Linux
+  </Card>
+  <Card title="vet" icon="magnifying-glass" href="/governance/vet/overview">
+    See what vet does and how to set it up
   </Card>
 </CardGroup>

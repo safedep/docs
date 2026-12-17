@@ -1,0 +1,34 @@
+<Note>
+  vet is in a pre-release phase. These commands install the newest pre-release build. The stable `vet` package of Homebrew and the `latest` image tag install an older vet that these docs do not cover.
+</Note>
+
+<Tabs>
+  <Tab title="Homebrew">
+    ```bash
+    brew install --cask safedep/tap/vet@edge
+    ```
+
+    If you installed the older `vet` cask, run `brew uninstall vet` first. To update, run `brew upgrade --cask vet@edge`.
+  </Tab>
+  <Tab title="mise">
+    ```bash
+    mise use -g 'github:safedep/vet[prerelease=true]@2'
+    ```
+
+    mise installs a new build one day after its release. To update, run `mise upgrade`.
+  </Tab>
+  <Tab title="Go">
+    ```bash
+    go install github.com/safedep/vet/v2/cmd/vet@latest
+    ```
+
+    The code usage analysis needs a C compiler, such as the Xcode Command Line Tools or `gcc`.
+  </Tab>
+  <Tab title="Container">
+    ```bash
+    docker run --rm -v "$PWD:/src" -w /src ghcr.io/safedep/vet:v2-latest scan
+    ```
+  </Tab>
+</Tabs>
+
+For the release binaries and how to verify them, see [Install vet](https://github.com/safedep/vet/blob/v2/docs/install.md). Then run `vet version` and `vet doctor`.

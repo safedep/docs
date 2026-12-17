@@ -5,7 +5,7 @@ description: "How SafeDep Cloud authentication works and how to authenticate the
 
 Every tool that talks to SafeDep Cloud authenticates with two values, a **tenant domain** (for example `your-team.your-org.safedep.io`, shown by the **Tenant ID** button on the [API keys settings page](https://app.safedep.io/settings/api-keys)) and a credential. The credential type depends on which API plane the tool calls:
 
-- **Data plane** (`api.safedep.io`): package insights, known-malicious package queries, and sync. Authenticates with an **API key**.
+- **Data plane** (`api.safedep.io`): package insights, known-malicious package queries, and the event and inventory sync of PMG and vet. Authenticates with an **API key**.
 - **Control plane** (`cloud.safedep.io`): tenant, policy, and management operations, including SQL queries and [on-demand package scans](/package-security/scan/overview). Authenticates with a **JWT** from an OAuth2 sign-in.
 
 Generate API keys at [app.safedep.io/settings/api-keys](https://app.safedep.io/settings/api-keys). For request headers, OAuth2/OIDC endpoints, and rate limits, see the [API reference](/reference/api-introduction). For the full hostname list, see the [endpoints reference](/reference/endpoints).
@@ -19,7 +19,7 @@ safedep auth login
 safedep auth status
 ```
 
-PMG v0.39.0 and later, and the Vet that `safedep setup install` installs, read the API key from the same keychain. You sign in once for all of them. An older PMG needs `pmg cloud login`.
+PMG v0.39.0 and later, and the vet that `safedep setup install` installs, read the API key from the same keychain. You sign in once for all of them. An older PMG needs `pmg cloud login`.
 
 For non-interactive environments, sign in with a static API key instead of the device flow:
 
@@ -47,28 +47,41 @@ API-key sign-in covers data-plane commands only. [On-demand package scanning](/p
 
 ## vet
 
-vet scan sync needs the SafeDep Cloud Team or Enterprise plan. See [pricing](https://safedep.io/pricing).
+vet works with no credentials. It then uses the community endpoints, which have a rate limit. With an API key and a tenant, vet uses the API endpoints of your tenant. `vet endpoint audit` then also sends the AI tools, the extensions and the [installed packages](/governance/cloud/endpoint-hub/installed-packages) of the machine to your tenant.
 
-vet uses an API key for scanning and [sync](/governance/cloud/sync):
+<Note>
+The inventory sync of `vet endpoint audit` needs the SafeDep Cloud Team or Enterprise plan. See [pricing](https://safedep.io/pricing).
+</Note>
 
-```bash
-vet auth configure --tenant your-team.your-org.safedep.io
-```
+vet reads the same keychain profile as the safedep CLI. If you signed in with `safedep auth login`, vet needs no other sign-in.
 
-You will be prompted to enter the API key. Verify the connection:
-
-```bash
-vet auth verify
-```
-
-Control plane commands under `vet cloud` use the OAuth2 device flow instead:
+To save an API key that you already have, run:
 
 ```bash
-vet cloud login --tenant your-team.your-org.safedep.io
-vet cloud whoami
+vet auth login
 ```
 
-To sign out, delete the stored credentials with `rm ~/.safedep/vet-auth.yml`.
+vet asks for the API key and the tenant domain. It saves them in the OS keychain. The other SafeDep tools read the same profile, so a sign-in on the `default` profile signs in each of them. vet takes no OAuth sign-in.
+
+In a script, read the key from stdin and give the tenant as a flag:
+
+```bash
+printf '%s\n' "$KEY" | vet auth login --api-key-stdin --tenant your-team.your-org.safedep.io
+```
+
+To see the credentials that vet uses, and the source of each one, run:
+
+```bash
+vet auth status
+```
+
+To sign out, run:
+
+```bash
+vet auth logout
+```
+
+The command deletes the API key and the tenant of the profile. The other SafeDep tools sign out too. To work with more than one tenant, add `--profile <name>` to each command. For all flags, see the [vet command reference](https://github.com/safedep/vet/blob/v2/docs/cmd/README.md).
 
 ## CI/CD pipelines
 
@@ -79,13 +92,15 @@ export SAFEDEP_API_KEY=your-api-key
 export SAFEDEP_TENANT_ID=your-team.your-org.safedep.io
 ```
 
-Store both as CI secrets. Across SafeDep docs, the secret names are `SAFEDEP_CLOUD_API_KEY` and `SAFEDEP_CLOUD_TENANT_DOMAIN`. [vet-action](https://github.com/safedep/vet-action) reads them through its `cloud-key` and `cloud-tenant` inputs instead of environment variables.
+The environment variables take priority over the keychain profile. They still apply after `vet auth logout`. vet needs both values. An API key with no tenant stops vet with exit code 2, and the message names the missing value.
 
-For working pipeline configurations (GitHub Actions, GitLab, Jenkins, Azure DevOps), see [Cloud Sync](/governance/cloud/sync#sync-from-github-actions).
+Store the API key as a CI secret. Across SafeDep docs, the names are `SAFEDEP_CLOUD_API_KEY` for the API key and `SAFEDEP_CLOUD_TENANT_DOMAIN` for the tenant domain. The vet GitHub Action reads them through its `api-key` and `tenant-id` inputs instead of environment variables. In GitHub Actions, use [workload identity](#workload-identity) and keep no API key.
+
+For working pipelines, see [vet in GitHub Actions](/package-security/vet/github-actions) and [PMG in GitHub Actions](/package-security/pmg/github-actions).
 
 ## Workload identity
 
-In GitHub Actions, the PMG action and the vet v2 action need no API key. Set the tenant domain only, and give the job `permissions: id-token: write`. The tool exchanges the GitHub OIDC ID token of the job for a short-lived credential. For the concept, see [Workload Identity](/concepts/workload-identity). To set it up, see [Connect GitHub Actions Without an API Key](/governance/cloud/github-actions-without-api-key).
+In GitHub Actions, the PMG action and the vet action need no API key. Set the tenant domain only, and give the job `permissions: id-token: write`. The tool exchanges the GitHub OIDC ID token of the job for a short-lived credential. For the concept, see [Workload Identity](/concepts/workload-identity). To set it up, see [Connect GitHub Actions Without an API Key](/governance/cloud/github-actions-without-api-key).
 
 ### How a job gets a credential
 
@@ -117,7 +132,7 @@ GitHub gives `id-token: write` to the whole job, not to one step. While the job 
 - **Reach.** It writes only into the project and the endpoint of its own repository. It reads the cloud policy of that endpoint, malware analysis and package insights. It cannot read the data of other projects or endpoints.
 - **Life.** It lives until the maximum life of the matched rule, 6 hours by default. The post step of the PMG action revokes only the credential of the action. A credential that the step gets for itself stays valid after the job ends, until it expires or an Admin deletes the rule.
 
-A step can also read the credential of the PMG action while the job runs. The post step revokes that credential at the end of the job.
+A step can also read the credential of the PMG action while the job runs. The post step revokes that credential at the end of the job. The vet action gives its credential to vet only. Later steps of the job do not get it.
 
 Compare this with an API key in `$GITHUB_ENV`. A compromised step can read the key. The key has the role of the user who created it and lives up to 365 days.
 
@@ -143,14 +158,14 @@ An API key stays supported. Keep it in these cases:
 
 ## Troubleshooting
 
-For the fix of each error, such as `No user: record not found` or `failed to resolve tenant`, see [Cloud Troubleshooting](/governance/cloud/faq#authentication-errors).
+For the fix of each error, such as `failed to resolve tenant` or a half credential, see [Cloud Troubleshooting](/governance/cloud/faq#authentication-errors).
 
 ### Checking credentials
 
 ```bash
 safedep auth status   # safedep CLI session
-vet auth verify       # vet API key
-vet cloud whoami      # vet OAuth identity and tenants
+vet auth status       # the credentials that vet uses, and their source
+vet doctor            # the credentials check and the SafeDep endpoints
 ```
 
 <CardGroup cols={2}>
@@ -160,8 +175,8 @@ vet cloud whoami      # vet OAuth identity and tenants
   <Card title="Cloud Quickstart" icon="rocket" href="/governance/cloud/quickstart">
     Create a tenant and sign in with the safedep CLI
   </Card>
-  <Card title="Cloud Sync" icon="arrows-rotate" href="/governance/cloud/sync">
-    Send data to your tenant from vet, PMG, and endpoint scans
+  <Card title="Installed Packages" icon="boxes-stacked" href="/governance/cloud/endpoint-hub/installed-packages">
+    See the package versions that vet finds on each machine
   </Card>
   <Card title="API Specification" icon="code" href="https://buf.build/safedep/api">
     Get the canonical gRPC/ConnectRPC schemas and generated SDKs

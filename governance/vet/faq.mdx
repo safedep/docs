@@ -1,353 +1,78 @@
 ---
-title: Vet FAQ
-sidebarTitle: "Vet FAQ"
-description: "Frequently asked questions about using Vet and troubleshooting common issues"
+title: vet FAQ
+sidebarTitle: "vet FAQ"
+description: "Answers to common questions about vet: accounts, the data that vet sends, exit codes, the GitHub Action gate and debug output."
 ---
 
-## General Usage
+import InstallVet from '/snippets/install-vet.mdx';
 
-### How do I disable the banner?
+## Does vet need a SafeDep account?
 
-```bash
-export VET_DISABLE_BANNER=1
-```
+No. With no credentials, vet uses the community endpoints of SafeDep, which have a rate limit. To use the API endpoints of your tenant, run `vet auth login`. To remove the saved credentials, run `vet auth logout`.
 
-### Something is wrong! How do I debug this?
+## What data does vet send?
 
-Enable debug logging:
+vet sends the identity of each package (its ecosystem, name and version) to SafeDep to get the data about it. vet sends no source code and no file content.
 
-<Tabs>
-  <Tab title="Log to stdout">
-    ```bash
-    vet scan -D /path/to/repo -l- -d
-    ```
-  </Tab>
-  
-  <Tab title="Log to file">
-    ```bash
-    vet scan -D /path/to/repo -l /tmp/vet.log -d
-    ```
-  </Tab>
-  
-  <Tab title="Verbose output">
-    ```bash
-    vet scan -D /path/to/repo -l- -v
-    ```
-  </Tab>
-</Tabs>
+With credentials, `vet endpoint audit` also sends the inventory of the machine to SafeDep Cloud, such as the AI tools, MCP servers and extensions. The [vet privacy notes](https://github.com/safedep/vet/blob/v2/README.md#privacy) list each field.
 
-## Installation and Setup
+## Does vet work with no network access?
 
-### Which version of Vet should I use?
+vet needs SafeDep Insights for the vulnerability, license and popularity data, and SafeDep Threat Intel for the malware data. If a backend does not answer, the scan does not fail. The controls that need its data do not run, and the report has a diagnostic. To make vet exit 3 on a diagnostic, add `--strict`.
 
-Always use the latest stable version available:
+## Which files does vet read?
 
-```bash
-# Check current version
-vet version
+vet reads the lockfiles and manifests of npm, PyPI, Go, Maven, Gradle, Cargo, RubyGems, NuGet, Packagist, Pub and more. It also reads the GitHub Actions workflows, the AI agent configs and the model files of the target. It does not install or run any of them.
 
-# Update via Homebrew (macOS/Linux)
-brew upgrade safedep/tap/vet
+To skip a path, add `--exclude GLOB`. To read the installed packages, such as `node_modules`, add `--packages installed`.
 
-# Or download latest from GitHub releases
-# https://github.com/safedep/vet/releases
-```
+## What do the exit codes mean?
 
-### Does Vet work offline?
+| Code | Meaning |
+| --- | --- |
+| 0 | The scan completed, and the gate passed or no gate was set |
+| 1 | The gate failed |
+| 2 | A usage or config error. The message names the fix |
+| 3 | A runtime error, or `--strict` found a diagnostic |
+| 130 | A signal stopped vet. The scan continues on the next run |
 
-Vet requires internet connectivity to:
-- Download vulnerability data from OSV database
-- Fetch OpenSSF Scorecard information
-- Access package registry metadata
-- Communicate with SafeDep Cloud (if using cloud features)
+A plain `vet scan` has no gate, so it exits 0. `--fail-on` and `--policy` set a gate.
 
-For offline environments, consider using the [JSON dump workflow](/governance/vet/build-your-own-queries) to cache data locally.
+## Why does the GitHub Action not fail on a vulnerability?
 
-### What package managers does Vet support?
+By default, the action fails only on an attack, such as a malicious package. To fail on a severity or a policy rule, see [Policy gate and code scanning in GitHub Actions](/governance/integrations/github-code-scanning).
 
-Vet supports:
+## How do I report a false positive?
 
-<AccordionGroup>
-  <Accordion title="JavaScript/Node.js">
-    - package-lock.json (npm)
-    - yarn.lock (Yarn)
-    - pnpm-lock.yaml (pnpm)
-  </Accordion>
-  
-  <Accordion title="Python">
-    - requirements.txt
-    - Pipfile.lock (Pipenv)
-    - poetry.lock (Poetry)
-    - pyproject.toml
-  </Accordion>
-  
-  <Accordion title="Java/JVM">
-    - pom.xml (Maven)
-    - build.gradle (Gradle)
-    - gradle.lockfile
-  </Accordion>
-  
-  <Accordion title="Go">
-    - go.mod
-    - go.sum
-  </Accordion>
-  
-  <Accordion title="Other Languages">
-    - Gemfile.lock (Ruby)
-    - Cargo.lock (Rust)
-    - composer.lock (PHP)
-    - And many more...
-  </Accordion>
-</AccordionGroup>
+Use the [false positive form](https://github.com/safedep/vet/issues/new?template=false-positive.yml) of the vet repository. To hide the finding from the gate until a fix, add a suppression with a reason and an expiry date to your policy. See [Gate a scan with a policy](/governance/vet/policy-gate).
 
-## Scanning and Analysis
+## How do I see more detail?
 
-### No vulnerabilities found - is this correct?
+Add `-v` to a command, as in `vet scan -v`. vet then shows each diagnostic and the log lines of the parsers. To show the diagnostics of a saved scan again, run `vet report show SCAN_ID -v`.
 
-If Vet reports no vulnerabilities:
-
-1. **Check the package versions** - Ensure you're scanning current dependency versions
-2. **Verify manifest files** - Confirm Vet is finding and parsing your package manifests
-3. **Check exclusions** - Make sure you haven't excluded relevant directories
-4. **Review scan output** - Look for any warnings or errors during scanning
-
-### How do I scan only specific files?
-
-Use the `-M` flag to specify individual manifest files:
+To check the config, the credentials, the state directory and the endpoints, run:
 
 ```bash
-# Single file
-vet scan -M package-lock.json
-
-# Multiple files
-vet scan -M package-lock.json -M requirements.txt
+vet doctor
 ```
 
-## Policy and Filtering
+## How do I update vet?
 
-### How do I create effective policies?
+Run `vet doctor`. Its `vet.release` check says whether a newer release exists. To update, follow the steps of your install channel:
 
-Start with a basic vulnerability check, then layer in additional conditions:
-
-```bash
---filter 'vulns.critical.size() > 0'
-```
-
-Test against known-good and known-bad packages before deploying. Enable warning-only mode first, then switch to blocking once the policy is stable. Add comments to policy files explaining the rationale for each rule.
-
-### Why is my filter not working?
-
-Common causes:
-
-<AccordionGroup>
-  <Accordion title="Syntax Errors">
-    Verify CEL expression syntax:
-    ```bash
-    # Correct
-    vulns.critical.size() > 0
-    
-    # Incorrect
-    vulns.critical.length() > 0  # Use size(), not length()
-    ```
-  </Accordion>
-  
-  <Accordion title="Data Structure">
-    Check the [filter input specification](/reference/filtering) to understand available fields.
-  </Accordion>
-  
-  <Accordion title="Boolean Logic">
-    Ensure your expression evaluates to true/false:
-    ```bash
-    # Returns boolean
-    licenses.exists(p, p == "MIT")
-    
-    # Returns array (won't work as filter)
-    licenses
-    ```
-  </Accordion>
-</AccordionGroup>
-
-## Performance and Optimization
-
-### Why is my scan slow, and how do I speed it up?
-
-<AccordionGroup>
-  <Accordion title="Skip directories you do not need">
-    Large dependency trees slow the scan. vet already skips `.git` and `node_modules`. Use path exclusions to skip other directories:
-    ```bash
-    vet scan -D . \
-      --exclude 'test/*' \
-      --exclude 'docs/*' \
-      --exclude 'examples/*'
-    ```
-  </Accordion>
-
-  <Accordion title="Scan specific manifests">
-    Scan only the package files that you need:
-    ```bash
-    vet scan -M package-lock.json -M requirements.txt
-    ```
-  </Accordion>
-
-  <Accordion title="Reuse enriched data">
-    Save the enriched data once, then query it many times:
-    ```bash
-    vet scan -D . --json-dump-dir /tmp/cache
-    vet query --from /tmp/cache --filter 'your-filter'
-    ```
-  </Accordion>
-
-  <Accordion title="Network latency">
-    The scan fetches metadata from external sources. A slow internet connection makes the scan slower.
-  </Accordion>
-
-  <Accordion title="First-time caching">
-    Initial scans may be slower while Vet builds local caches.
-  </Accordion>
-
-  <Accordion title="Malware analysis">
-    Malware detection with `--malware-query` is on by default. It is a fast lookup against SafeDep's
-    known malicious packages database and adds negligible overhead.
-  </Accordion>
-
-  <Accordion title="Many projects">
-    For multiple projects, run scans in parallel or use CI/CD matrix builds.
-  </Accordion>
-</AccordionGroup>
-
-## CI/CD Integration
-
-### My GitHub Action is failing - what should I check?
-
-<AccordionGroup>
-  <Accordion title="Action Version">
-    Ensure you're using the latest version of vet-action:
-    ```yaml
-    uses: safedep/vet-action@v1  # Use latest stable
-    ```
-  </Accordion>
-  
-  <Accordion title="Permissions">
-    Check GitHub token permissions:
-    ```yaml
-    permissions:
-      contents: read
-      issues: write           # For PR comments
-      pull-requests: write    # For PR comments
-      security-events: write  # For SARIF upload
-    ```
-  </Accordion>
-  
-  <Accordion title="Secrets Configuration">
-    If you use SafeDep Cloud, check that the `SAFEDEP_CLOUD_API_KEY` and `SAFEDEP_CLOUD_TENANT_DOMAIN` secrets are set and passed to the `cloud-key` and `cloud-tenant` inputs. If you run vet directly, set `SAFEDEP_API_KEY` and `SAFEDEP_TENANT_ID`.
-  </Accordion>
-</AccordionGroup>
-
-### How do I handle false positives in CI?
-
-<AccordionGroup>
-  <Accordion title="Use Exceptions">
-    Create an exceptions file for known false positives:
-    ```yaml
-    - name: Run vet with exceptions
-      uses: safedep/vet-action@v1
-      with:
-        exception-file: '.github/vet-exceptions.yml'
-    ```
-  </Accordion>
-  
-  <Accordion title="Adjust Policies">
-    Refine your filter expressions to reduce noise:
-    ```bash
-    # Be more specific about severity
-    --filter 'vulns.critical.size() > 0'
-    # Instead of
-    --filter 'vulns.all.size() > 0'
-    ```
-  </Accordion>
-  
-  <Accordion title="Use Warning Mode">
-    The action fails the pull request check when a package breaks the policy. To report the findings without blocking the merge while you tune the policy, set `continue-on-error: true` on the step. The action still adds its pull request comment.
-    ```yaml
-    - name: Run vet
-      uses: safedep/vet-action@v1
-      continue-on-error: true
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    ```
-  </Accordion>
-</AccordionGroup>
-
-## Data and Privacy
-
-### What data does Vet collect?
-
-Vet collects:
-- **Package metadata** from public registries
-- **Vulnerability data** from public databases (OSV, NVD)
-- **OpenSSF Scorecard** metrics from public repositories
-
-Only **package coordinates** (ecosystem, name, version) leave your machine. Your source code is never transmitted.
-
-### Does Vet send my code anywhere?
-
-No. Vet reads your manifests, lockfiles, and (when [code analysis](/governance/vet/code-analysis) is enabled) your source code **locally** to identify and trace dependencies. Only package coordinates are sent to SafeDep for vulnerability and malware analysis. Your source code never leaves your machine.
-
-### Can I use Vet in air-gapped environments?
-
-Vet requires internet access for vulnerability data and package metadata. For air-gapped environments:
-
-1. **Pre-cache data** using the [JSON dump workflow](/governance/vet/build-your-own-queries)
-2. **Use proxy servers** to control external access
-3. **Consider enterprise solutions** for offline vulnerability databases
-
-## Troubleshooting
-
-### Common error messages and solutions
-
-<AccordionGroup>
-  <Accordion title="'No manifest files found'">
-    - Check that you're in the correct directory
-    - Verify manifest files exist (package-lock.json, requirements.txt, etc.)
-    - Use `-M` flag to specify files explicitly
-  </Accordion>
-  
-  <Accordion title="'Failed to download vulnerability data'">
-    - Check internet connectivity
-    - Verify firewall/proxy settings
-    - Try again later (service might be temporarily unavailable)
-  </Accordion>
-  
-  <Accordion title="'Memory limit exceeded'">
-    - Use path exclusions to reduce scope
-    - Scan smaller directory trees
-    - Increase available memory in CI/CD
-  </Accordion>
-  
-  <Accordion title="'Invalid filter expression'">
-    - Check CEL syntax
-    - Verify field names in filter input spec
-    - Test expressions incrementally
-  </Accordion>
-</AccordionGroup>
-
-## Getting More Help
+<InstallVet />
 
 <CardGroup cols={2}>
+  <Card title="vet Quickstart" icon="rocket" href="/governance/vet/quickstart">
+    Run your first scan.
+  </Card>
+  <Card title="vet Command Reference" icon="book" href="https://github.com/safedep/vet/blob/v2/docs/cmd/README.md">
+    See each command, its flags and its exit codes.
+  </Card>
   <Card title="Community Discord" icon="discord" href="https://discord.gg/kAGEj25dCn">
-    Get help and talk with the community
+    Ask a question.
   </Card>
   <Card title="GitHub Issues" icon="github" href="https://github.com/safedep/vet/issues">
-    Report bugs or search existing issues
-  </Card>
-  <Card title="Documentation" icon="book" href="/introduction">
-    Read the guides and API reference
-  </Card>
-  <Card title="Email Support" icon="envelope" href="mailto:support@safedep.io">
-    Email us about complex issues
+    Report a bug or search the issues.
   </Card>
 </CardGroup>
-
----
-
-Can't find your question here? Check our [community page](/community) for more ways to get help!
