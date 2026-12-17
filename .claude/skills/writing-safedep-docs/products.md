@@ -151,7 +151,7 @@ Never write product behavior from memory. Package managers supported, CLI flags,
 - Gate: `--fail-on SEVERITY` or a rule in `--policy FILE`. No `--filter`, `--filter-suite`, `--filter-fail` or `--exceptions`. A suppression in the policy file replaces an exception.
 - Malware checks always run. No `--malware` or `--malware-query`. `vet inspect malware` became `vet scan pkg:...`.
 - Auth: `vet auth login`, `vet auth status`, `vet auth logout`, with `SAFEDEP_API_KEY` and `SAFEDEP_TENANT_ID`. No `vet cloud`.
-- No `vet query`, `vet code`, `vet ai discover`, `vet server mcp`. Saved scans: `vet report list/show/diff/finding show`. Code usage: `plugins.codeusage.enabled: true`. AI tools on a machine: `vet endpoint audit`.
+- No `vet query`, `vet code`, `vet ai discover`, `vet server mcp`. Saved scans: `vet report list/show/diff/finding show`. Code usage is on by default in builds with CGO (every install channel). `plugins.codeusage.enabled: false` turns it off. AI tools on a machine: `vet endpoint audit`.
 - vet sends no scan report to SafeDep Cloud yet. It sends endpoint audit package sightings (`vet endpoint audit`).
 
 **Cloud SQL query:** the canonical CLI is `safedep query exec --sql` (the `safedep` CLI, v2, JOIN-based; schema catalog at `control-tower/services/query/v2/catalog/catalog.go`, which documents tables, columns, indexed-anchor rules, and join edges). vet has no cloud query command. `safedep query` authenticates non-interactively via `SAFEDEP_API_KEY` + `SAFEDEP_TENANT_ID` env vars, or `safedep auth login [--api-key --api-key-value <key>]`. `--api-key` is a boolean flag; the key value goes in `--api-key-value`. Bare `safedep auth login` runs an OAuth device flow and ignores the env vars.

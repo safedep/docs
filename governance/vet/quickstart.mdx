@@ -16,7 +16,7 @@ This tutorial installs vet and runs your first scans. You need no account and no
 
 <Steps>
   <Step title="Go to a project directory">
-    Use a project with a lockfile, such as `package-lock.json`, `poetry.lock` or `go.sum`.
+    Use a project with a lockfile, such as `package-lock.json`, `poetry.lock` or `go.mod`.
 
     ```bash
     cd /path/to/project
@@ -99,12 +99,7 @@ To fail only on attacks, such as a malicious package, use `attacks`. Each other 
 vet scan --fail-on attacks
 ```
 
-| Exit code | Meaning |
-|---|---|
-| 0 | The gate passed, or no gate is set. |
-| 1 | The gate failed. |
-| 2 | A flag, the target, the config or the policy is not valid. No scan ran. |
-| 3 | The scan or a report write failed. |
+vet exits 1 when the gate fails, and 0 when it passes. For every exit code, see [Gate](/reference/vet-policy#gate) in the vet policy reference.
 
 To decide the gate rule by rule, write a policy. See [Gate a Scan with a Policy](/governance/vet/policy-gate).
 

@@ -4,8 +4,6 @@ sidebarTitle: "Bitbucket Pipelines"
 description: "Run vet in Bitbucket Pipelines, fail the step on a gate, and show the findings as a Bitbucket Code Insights report."
 ---
 
-import InstallVet from '/snippets/install-vet.mdx';
-
 <Info>
   For a pull request check with no pipeline to set up, install the [Bitbucket Cloud App](/governance/integrations/bitbucket-app). SafeDep hosts it.
 </Info>
@@ -16,9 +14,11 @@ vet writes a Bitbucket Code Insights file. A pipeline step uploads it to the Cod
 
 <Steps>
   <Step title="Make vet, curl and jq available to the step">
-    The step runs `vet`, `curl` and `jq`. Use an image that has all three, or install them in the step. To install vet:
+    The step runs `vet`, `curl` and `jq`. Use an image that has all three. The vet container image, `ghcr.io/safedep/vet:v2-latest`, has vet but not `curl` or `jq`. The image runs as root, so you can add them at the start of the script:
 
-    <InstallVet />
+    ```bash
+    apt-get update && apt-get install -y --no-install-recommends curl jq
+    ```
   </Step>
 
   <Step title="Add the step to bitbucket-pipelines.yml">

@@ -141,7 +141,6 @@
             "icon": "magnifying-glass",
             "root": "governance/vet/overview",
             "pages": [
-              "governance/vet/overview",
               "governance/vet/quickstart",
               "governance/vet/policy-gate",
               "governance/vet/saved-scans",
@@ -152,9 +151,8 @@
           {
             "group": "Bill of Materials",
             "icon": "list-check",
-            "root": "governance/cyclonedx-sbom",
+            "root": "governance/vet/dependency-inventory",
             "pages": [
-              "governance/vet/dependency-inventory",
               "governance/xbom/overview",
               "governance/xbom/quickstart"
             ]

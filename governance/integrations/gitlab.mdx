@@ -4,8 +4,6 @@ sidebarTitle: "GitLab CI"
 description: "Run vet in GitLab CI, fail the job on a gate, and show the findings as a GitLab dependency scanning report."
 ---
 
-import InstallVet from '/snippets/install-vet.mdx';
-
 vet writes a GitLab dependency scanning report. GitLab reads the report from a job artifact and shows the findings in the pipeline and in the vulnerability report of the project.
 
 <Info>
@@ -15,15 +13,12 @@ vet writes a GitLab dependency scanning report. GitLab reads the report from a j
 ## Add the job
 
 <Steps>
-  <Step title="Make vet available to the job">
-    The job runs `vet`. Use an image that has vet, or install vet in the job:
-
-    <InstallVet />
-  </Step>
-
   <Step title="Add the job to .gitlab-ci.yml">
     ```yaml .gitlab-ci.yml
     vet:
+      image:
+        name: ghcr.io/safedep/vet:v2-latest
+        entrypoint: [""]
       script:
         - vet scan . --fail-on critical --report gitlab=gl-dependency-scanning-report.json
       artifacts:
@@ -32,7 +27,7 @@ vet writes a GitLab dependency scanning report. GitLab reads the report from a j
           dependency_scanning: gl-dependency-scanning-report.json
     ```
 
-    `when: always` uploads the report also when the gate fails the job.
+    The job uses the vet container image. The entrypoint of the image is `vet`, so `entrypoint: [""]` lets GitLab run the script. `when: always` uploads the report also when the gate fails the job.
   </Step>
 
   <Step title="Commit and push">

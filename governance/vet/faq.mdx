@@ -14,7 +14,7 @@ No. With no credentials, vet uses the community endpoints of SafeDep, which have
 
 vet sends the identity of each package (its ecosystem, name and version) to SafeDep to get the data about it. vet sends no source code and no file content.
 
-With credentials, `vet endpoint audit` also sends the inventory of the machine to SafeDep Cloud, such as the AI tools, MCP servers and extensions. The [vet privacy notes](https://github.com/safedep/vet/blob/v2/README.md#privacy) list each field.
+With credentials, `vet endpoint audit` also sends the inventory of the machine to SafeDep Cloud: the AI tools, MCP servers and extensions, and each package version with its file paths and the OS account. [Installed packages](/governance/cloud/endpoint-hub/installed-packages#what-vet-sends) lists the fields of a package, and the [vet privacy notes](https://github.com/safedep/vet/blob/v2/README.md#privacy) list the other fields.
 
 ## Does vet work with no network access?
 
@@ -28,13 +28,7 @@ To skip a path, add `--exclude GLOB`. To read the installed packages, such as `n
 
 ## What do the exit codes mean?
 
-| Code | Meaning |
-| --- | --- |
-| 0 | The scan completed, and the gate passed or no gate was set |
-| 1 | The gate failed |
-| 2 | A usage or config error. The message names the fix |
-| 3 | A runtime error, or `--strict` found a diagnostic |
-| 130 | A signal stopped vet. The scan continues on the next run |
+0 means that the gate passed or that no gate is set, and 1 means that the gate failed. 2 is a usage or config error, and its message names the fix. For every exit code, see [Gate](/reference/vet-policy#gate) in the vet policy reference.
 
 A plain `vet scan` has no gate, so it exits 0. `--fail-on` and `--policy` set a gate.
 

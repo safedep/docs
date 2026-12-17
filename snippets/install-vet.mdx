@@ -25,10 +25,14 @@
     The code usage analysis needs a C compiler, such as the Xcode Command Line Tools or `gcc`.
   </Tab>
   <Tab title="Container">
+    The container image needs no install. This command scans the current folder:
+
     ```bash
     docker run --rm -v "$PWD:/src" -w /src ghcr.io/safedep/vet:v2-latest scan
     ```
   </Tab>
 </Tabs>
 
-For the release binaries and how to verify them, see [Install vet](https://github.com/safedep/vet/blob/v2/docs/install.md). Then run `vet version` and `vet doctor`.
+For the release binaries and how to verify them, see [Install vet](https://github.com/safedep/vet/blob/v2/docs/install.md). After you install vet, run `vet version` and `vet doctor`.
+
+{/* The GitLab and Bitbucket pages also name the image tag v2-latest. Change them with this file. */}

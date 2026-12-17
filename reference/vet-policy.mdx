@@ -19,11 +19,16 @@ suppressions:
     expires: 2026-12-31
 ```
 
+| File key | Required | Value |
+|---|---|---|
+| `version` | Yes | Always `2`. |
+| `rules` | No | The list of rules. |
+| `suppressions` | No | The list of suppressions. |
+
 ## Rule keys
 
 | Key | Required | Value |
 |---|---|---|
-| `version` | Yes | Always `2`. A key of the file, not of a rule. |
 | `rules[].id` | Yes | A unique id. The report and the gate name the rule with it. |
 | `rules[].description` | No | What the rule is for. The title of the finding that a package rule makes. |
 | `rules[].when` | Yes | A [CEL](/concepts/cel) condition that gives a bool. |
@@ -97,9 +102,11 @@ The gate fails when an unsuppressed finding is at the `--fail-on` severity or ab
 
 | Exit code | Meaning |
 |---|---|
-| 0 | The gate passed, or no gate is set. |
-| 1 | The gate failed. |
-| 2 | The policy file or a flag is not valid. |
+| 0 | The scan completed, and the gate passed or no gate is set. |
+| 1 | The gate failed. The report is complete. |
+| 2 | A flag, the target, the config or the policy file is not valid. No scan ran. |
+| 3 | A runtime error, such as a failed scan or report write, or `--strict` found a diagnostic. |
+| 130 | A signal stopped vet. The scan continues on the next run. |
 
 The JSON report holds the gate of each finding in its `gate` object, and the result in `trailer.gate`.
 

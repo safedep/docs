@@ -126,12 +126,7 @@ In a full scan, `package.change` is empty, so this rule does not match.
 
 Each finding says "Blocked by" or "Warned by", with the rules and the `--fail-on` value. The terminal table, the markdown report and the pull request comment show it. The JSON report holds it in the `gate` object of each finding, and the result of the gate in `trailer.gate`.
 
-| Exit code | Meaning |
-|---|---|
-| 0 | The gate passed, or no gate is set. |
-| 1 | The gate failed. The report is complete. |
-| 2 | The policy file or a flag is not valid. No scan ran. |
-| 3 | The scan or a report write failed. |
+vet exits 1 when the gate fails. For every exit code, see [Gate](/reference/vet-policy#gate) in the vet policy reference.
 
 ## Related
 

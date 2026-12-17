@@ -112,23 +112,7 @@ The token of a pull request from a fork cannot write a comment.
 
 ## Use your SafeDep Cloud tenant
 
-To use the API endpoints of your tenant in place of the community endpoints, set the `tenant-id` input and give the job the `id-token: write` permission. The job needs no API key:
-
-```yaml
-    permissions:
-      contents: read
-      pull-requests: write
-      id-token: write
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          persist-credentials: false
-      - uses: safedep/vet@<commit SHA> # <release tag>
-        with:
-          tenant-id: acme.safedep.io
-```
-
-A tenant admin must first link the GitHub organization to the tenant and add a workload trust rule for the repository. See [Connect GitHub Actions without an API key](/governance/cloud/github-actions-without-api-key).
+To use the API endpoints of your tenant in place of the community endpoints, set the `tenant-id` input and give the job the `id-token: write` permission. The job needs no API key. A tenant admin must first link the GitHub organization to the tenant and add a workload trust rule for the repository. For the workflow and the admin steps, see [Connect GitHub Actions without an API key](/governance/cloud/github-actions-without-api-key).
 
 GitHub gives no ID token to a pull request from a fork. The action then warns, and vet uses the community endpoints.
 

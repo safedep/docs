@@ -17,7 +17,7 @@ Seven tabs — solution tabs at the core, plus supporting tabs.
 | **AI Agent Security** | Discover, audit, and control what AI agents access and run | Flat page list (no groups) |
 | **Visibility & Governance** | Scan repos, SBOMs, and CI/CD for supply-chain risk; deploy fleet tooling; manage policy and org-wide cloud visibility | Repository Scanning · Bill of Materials · AI Visibility · CI/CD Integrations · SafeDep Cloud (nests Set Up, Endpoint Hub, Investigate, Integrate, Account) · Cloud Policy |
 | **Threat Intel** | Consume the malicious-package feed as an API: reports and campaigns. Subscription-gated (`FEATURE_THREAT_INTEL_FEED`) | Getting Started · Use the Feed · Integrations · Schema & Errors |
-| **Reference** | Exact syntax, flags, API specs — no explanation | vet Policy · Cloud Policy · Endpoint Hub · API & Automation |
+| **Reference** | Exact syntax, flags, API specs, with no explanation | vet Policy · Cloud Policy · API & Automation |
 | **Community & Support** | Community resources, FAQ, changelog | Community · Support · Changelog |
 
 > **Implementation note:** the 7-tab structure is live in `docs.json`, and all pages are at solution-aligned paths. Legacy paths (`vet/`, `cloud/`, `apps/`, `xbom/`) exist only as redirects.
@@ -66,7 +66,7 @@ Every structural decision derives from these rules. Full rationale in `docs-ia-p
 | Connects or sets up a tool that enforces the cloud policy | That tool's outcome tab | The tool's group, with a card from Cloud Policy (example: `package-security/pmg/cloud-policy`) |
 | Is an independent capability with its own data and workflow that the policy only references (for example a catalog of approved components) | Visibility & Governance | Its own group |
 | Covers consuming the malicious-package feed (reports, campaigns, feed API) | Threat Intel | Getting Started / Use the Feed / Schema & Errors |
-| Is pure lookup (syntax, flags, API) | Reference | vet Policy / Cloud Policy / Endpoint Hub / API & Automation |
+| Is pure lookup (syntax, flags, API) | Reference | vet Policy / Cloud Policy / API & Automation |
 | Is community/support | Community & Support | Community / Support |
 | Records what SafeDep shipped (changelog) | Community & Support | Changelog (`changelog/<year>`, one page for each year, written with the `writing-changelog` skill) |
 
@@ -172,7 +172,6 @@ Don't mix Diátaxis types within a single page.
 **Reference**
 - vet Policy: `reference/vet-policy`
 - Cloud Policy: `reference/cloud-policy-settings`, `reference/cloud-policy-limits`
-- Endpoint Hub: `reference/endpoint-scan-catalog`
 - API & Automation: `reference/api-introduction`, `reference/endpoints`, `reference/insights-api-typescript`, `reference/sql-query`
 
 **Community & Support**
@@ -185,7 +184,7 @@ Notes:
 - AI Agent Security is scoped to securing AI coding *agents*. AI SDKs inside your application are a supply-chain concern, so Shadow AI Detection (which also covers the AI BOM) sits in Visibility & Governance › AI Visibility. It keeps its own page and URL because people search for "shadow AI".
 - Threat Intel is the subscription-gated feed API (`FEATURE_THREAT_INTEL_FEED`). `threat-intel/schema` links out to the public `buf.build/safedep/api` module instead of restating field tables (R6). JFrog Xray stays here because it is gated on the feed add-on (see §8).
 
-Total: **117 pages** (counted from `docs.json`).
+Total: **114 pages** (counted from `docs.json`).
 
 ---
 

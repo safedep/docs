@@ -18,7 +18,7 @@ The documentation is organized into **7 tabs** — solution tabs at the core, pl
 3. **AI Agent Security** — discover, audit, and control what AI agents access and run (MCP, Gryph, vet AI discovery)
 4. **Visibility & Governance**: scan repos/SBOMs/CI/CD for risk; deploy fleet tooling; manage policy and cloud visibility (vet, xBom, SafeDep Cloud, Endpoint Hub, Endpoint Sync, Cloud Policy)
 5. **Threat Intel** — consume the malicious-package feed as an API: reports and campaigns (ThreatIntelService). Subscription-gated (`FEATURE_THREAT_INTEL_FEED`)
-6. **Reference** — exact syntax/APIs (vet policy, cloud policy, Endpoint Hub, API & automation)
+6. **Reference**: exact syntax and APIs (vet policy, cloud policy, API & automation)
 7. **Community & Support** — community resources, FAQ and the changelog
 
 > **Status:** the IA migration is complete. The 7-tab structure is live in `docs.json`, and all pages have moved to solution-aligned paths (`get-started/`, `concepts/`, `package-security/`, `ai-security/`, `governance/`, `threat-intel/`, `reference/`). Old paths (`vet/`, `pmg/`, `cloud/`, `apps/`, `scan/`, `xbom/`, `api-reference/`) are **redirects** in `docs.json` `redirects[]`, not live files. When you add or move a page, add its redirect there too.
@@ -55,7 +55,7 @@ Every placement decision derives from these rules. Full rationale and page map: 
 | Connects or sets up a tool that enforces the cloud policy | That tool's outcome tab | The tool's group, with a card from Cloud Policy |
 | Is an independent capability with its own data and workflow that the policy only references (for example a catalog of approved components) | Visibility & Governance | Its own group |
 | Covers consuming the malicious-package feed (reports, campaigns, feed API) | Threat Intel | Getting Started / Use the Feed / Schema & Errors |
-| Is pure lookup (syntax, flags, API) | Reference | vet Policy / Cloud Policy / Endpoint Hub / API & Automation |
+| Is pure lookup (syntax, flags, API) | Reference | vet Policy / Cloud Policy / API & Automation |
 | Is community/support | Community & Support | Community / Support |
 | Records what SafeDep shipped (changelog) | Community & Support | Changelog (`changelog/<year>.mdx`: use the `writing-changelog` skill) |
 
@@ -71,9 +71,9 @@ All documentation follows the **Diátaxis framework** with four content types:
 
 1. **Tutorials** (`introduction.mdx`, `*/quickstart.mdx`) — Learning-oriented, hands-on. Live in Get Started or at the top of a solution tab.
 2. **How-to Guides** — Live in the relevant solution tab (Package Security / AI Agent Security / Visibility & Governance):
-   - CI/CD Integrations: GitHub, GitLab, Bitbucket, JFrog, DefectDojo
-   - SBOM & Analysis: CycloneDX, dependency inventory, code analysis
-   - API & Automation: TypeScript API usage, Terraform audits
+   - CI/CD Integrations: GitHub, GitLab, Bitbucket, JFrog
+   - SBOM & Analysis: dependency inventory (CycloneDX), code usage
+   - API & Automation: TypeScript API usage
 3. **Reference** (`reference/`) — Technical specifications and lookup. All live in the **Reference** tab.
 4. **Explanation / Concepts** (`concepts/`) — Conceptual understanding. Live in Get Started › Core Concepts (atomic, first-class, linkable — R4).
 
