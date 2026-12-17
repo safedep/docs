@@ -1,0 +1,30 @@
+<Tabs>
+  <Tab title="macOS and Linux">
+    ```bash
+    curl -fsSL https://pkg.safedep.io/cli | sh
+    ```
+
+    The script checks the SHA-256 checksum of the download and installs the CLI for the current user. It needs no root rights.
+  </Tab>
+  <Tab title="Windows">
+    In PowerShell, run:
+
+    ```powershell
+    irm https://pkg.safedep.io/cli.ps1 | iex
+    ```
+
+    The script checks the SHA-256 checksum of the download and installs the CLI for the current user. It needs no administrator rights.
+  </Tab>
+  <Tab title="Homebrew">
+    ```bash
+    brew install --cask safedep/tap/cli
+    ```
+  </Tab>
+  <Tab title="npm">
+    ```bash
+    npm install -g @safedep/cli
+    ```
+  </Tab>
+</Tabs>
+
+For pnpm, Bun and the release archives, see [Install](https://github.com/safedep/cli#install) in the CLI README. Open a new terminal, then run `safedep version`.

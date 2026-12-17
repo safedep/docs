@@ -17,49 +17,52 @@ Package Guard shows package installs and usage across your endpoints. It runs on
 
 ## Prerequisites
 
-- Install PMG using the [quickstart](/package-security/pmg/quickstart), or [deploy it with your MDM](/package-security/pmg/mdm/overview) on a macOS, Linux, or Windows fleet
-- Have a SafeDep Cloud tenant ID and API key (see [Cloud quickstart](/governance/cloud/quickstart))
+- Install PMG with the [Quickstart](/get-started/quickstart) or the [PMG quickstart](/package-security/pmg/quickstart), or [deploy it with your MDM](/package-security/pmg/mdm/overview) on a macOS, Linux, or Windows fleet
+- Have a SafeDep Cloud tenant. With the SafeDep CLI, the setup signs you in. With PMG only, you also need a tenant ID and an API key (see [Cloud quickstart](/governance/cloud/quickstart))
 - Have the SafeDep Cloud **Team** or **Enterprise** plan for Endpoint Hub and SQL queries. See [pricing](https://safedep.io/pricing).
 
 ## Enable cloud sync
 
-<Steps>
-  <Step title="Run the PMG setup installer">
+<Tabs>
+  <Tab title="SafeDep CLI">
+    `safedep setup install` installs PMG and turns on cloud sync with your SafeDep sign-in. See the [Quickstart](/get-started/quickstart).
+
     ```bash
-    pmg setup install
+    safedep setup install
     ```
 
-    ```text Example output
-    █▀█ █▀▄▀█ █▀▀  From SafeDep (github.com/safedep/pmg)
-    █▀▀ █░▀░█ █▄█  version: v0.9.0 commit: c3a351
+    PMG then syncs on its own. To push local activity at once, run `pmg cloud sync`.
+  </Tab>
+  <Tab title="PMG only">
+    <Steps>
+      <Step title="Run the PMG setup installer">
+        ```bash
+        pmg setup install
+        ```
+      </Step>
 
-    ✓ PMG aliases installed successfully
-      Installed to:  /home/user/.pmg.rc
-      Config at:     /home/user/.config/safedep/pmg
-      Restart your terminal or source your shell to use the new aliases
-    ```
-  </Step>
+      <Step title="Enable cloud sync in the PMG config">
+        ```bash
+        pmg config set cloud.enabled true
+        ```
+      </Step>
 
-  <Step title="Enable cloud sync in the PMG config">
-    ```bash
-    pmg config set cloud.enabled true
-    ```
-  </Step>
+      <Step title="Sign in to SafeDep Cloud">
+        ```bash
+        pmg cloud login
+        ```
+        Enter your **tenant ID** and **API key** when prompted.
+      </Step>
 
-  <Step title="Sign in to SafeDep Cloud">
-    ```bash
-    pmg cloud login
-    ```
-    Enter your **tenant ID** and **API key** when prompted.
-  </Step>
-
-  <Step title="Sync to SafeDep Cloud">
-    With cloud sync enabled, PMG syncs automatically as you use it (see [Automatic sync](#automatic-sync) below). To push local activity immediately, run:
-    ```bash
-    pmg cloud sync
-    ```
-  </Step>
-</Steps>
+      <Step title="Sync to SafeDep Cloud">
+        With cloud sync enabled, PMG syncs automatically as you use it (see [Automatic sync](#automatic-sync) below). To push local activity immediately, run:
+        ```bash
+        pmg cloud sync
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
 
 ## Automatic sync
 

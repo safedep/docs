@@ -4,26 +4,15 @@ sidebarTitle: "Quickstart"
 description: "Install the safedep CLI, sign in to SafeDep Cloud, and run your first on-demand package scan."
 ---
 
+import InstallCli from '/snippets/install-safedep-cli.mdx';
+
 In this guide you install the `safedep` CLI, sign in to SafeDep Cloud, activate a plan, and scan your first package. Setup takes a few minutes. Each scan takes a few minutes more.
 
 For what on-demand scanning is and when to use it, see the [overview](/package-security/scan/overview).
 
 <Steps>
   <Step title="Install the safedep CLI">
-    <Tabs>
-      <Tab title="Homebrew">
-        ```bash
-        brew install --cask safedep/tap/cli
-        ```
-      </Tab>
-      <Tab title="npm">
-        ```bash
-        npm install -g @safedep/cli
-        ```
-      </Tab>
-    </Tabs>
-
-    Verify with `safedep version`.
+    <InstallCli />
   </Step>
 
   <Step title="Sign in to SafeDep Cloud">

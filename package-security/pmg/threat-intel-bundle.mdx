@@ -14,12 +14,24 @@ The bundle is off by default.
 
 ## Turn on the bundle
 
-```bash
-pmg config set cloud.enabled true
-pmg cloud login
-pmg config set cloud.malysis_bundle true
-pmg cloud sync
-```
+<Tabs>
+  <Tab title="SafeDep CLI">
+    If you set up PMG with `safedep setup install` (see the [Quickstart](/get-started/quickstart)), PMG already connects to SafeDep Cloud with your SafeDep sign-in. Turn on the bundle and download it:
+
+    ```bash
+    pmg config set cloud.malysis_bundle true
+    pmg cloud sync
+    ```
+  </Tab>
+  <Tab title="PMG only">
+    ```bash
+    pmg config set cloud.enabled true
+    pmg cloud login
+    pmg config set cloud.malysis_bundle true
+    pmg cloud sync
+    ```
+  </Tab>
+</Tabs>
 
 A new machine has no bundle until its first download. `pmg cloud sync` downloads the bundle at once. To turn on the bundle for one process, set the `PMG_CLOUD_MALYSIS_BUNDLE` environment variable to `true`.
 
@@ -34,7 +46,7 @@ cloud:
   malysis_bundle_refresh_interval: 1h
 ```
 
-To edit your own config file, run `pmg config edit`. On a machine with a [managed config file](/package-security/pmg/system-install#configuration), set the keys in that file. The config file does not hold the SafeDep Cloud keys. Run `pmg cloud login`, or set the `SAFEDEP_API_KEY` and `SAFEDEP_TENANT_ID` environment variables.
+To edit your own config file, run `pmg config edit`. On a machine with a [managed config file](/package-security/pmg/system-install#configuration), set the keys in that file. The config file does not hold the SafeDep Cloud keys. Run `safedep auth login` (PMG v0.39.0 or later) or `pmg cloud login`, or set the `SAFEDEP_API_KEY` and `SAFEDEP_TENANT_ID` environment variables.
 
 ## Allow the download host
 

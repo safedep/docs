@@ -4,13 +4,34 @@ sidebarTitle: "Quickstart"
 description: "Install PMG, set it up for your package managers, and see it block a malicious package."
 ---
 
+import InstallCli from '/snippets/install-safedep-cli.mdx';
+
 After setup, you run `npm install` and `pip install` as before, and PMG checks each package.
 
 ## Prerequisites
 
 - macOS, Linux, or Windows 10 or 11. On Windows, use PMG v0.29.0 or later. The Windows release is x86-64 only. Windows 11 on ARM64 runs it through emulation.
 
-## Install and verify
+## Install with the SafeDep CLI
+
+This is the recommended path. The SafeDep CLI installs PMG, sets it up for your package managers, and keeps it up to date with `safedep tool update`. The setup signs you in to SafeDep Cloud, or creates your account. To use PMG with no account, [install PMG on its own](#install-pmg-on-its-own).
+
+<Steps>
+  <Step title="Install the SafeDep CLI">
+    <InstallCli />
+  </Step>
+  <Step title="Set up PMG">
+    ```bash
+    safedep setup install --without inventory,mcp
+    ```
+
+    The command shows a plan, asks before it changes anything, and signs you in. Open a new terminal when it is done. To also set up the daily inventory and the SafeDep MCP server, leave out `--without`. See the [Quickstart](/get-started/quickstart).
+
+    On Windows, Node.js from its MSI, winget, or Chocolatey goes on the machine `PATH`, ahead of a per-user setup. Use the [system install](/package-security/pmg/system-install#windows-machines) on such a machine.
+  </Step>
+</Steps>
+
+## Install PMG on its own
 
 <Steps>
   <Step title="Install PMG">
@@ -48,6 +69,11 @@ After setup, you run `npm install` and `pip install` as before, and PMG checks e
 
     Open a new terminal. On macOS and Linux, setup adds PATH shims and the `~/.pmg.rc` alias layer for bash, zsh, and fish. On Windows, it adds `.cmd` shims in `%LOCALAPPDATA%\safedep\pmg\bin` first on your user `PATH`.
   </Step>
+</Steps>
+
+## Check that PMG blocks a malicious package
+
+<Steps>
   <Step title="Check the setup">
     ```bash
     pmg setup doctor
