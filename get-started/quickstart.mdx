@@ -29,10 +29,12 @@ In this tutorial, you install the `safedep` CLI and run one setup command. Then 
     | Use case | What the setup does |
     |---|---|
     | `packages` | Installs [PMG](/package-security/pmg/overview) and connects your package managers to it. PMG checks each package before it installs. |
-    | `inventory` | Installs [Vet](/governance/vet/overview), runs a first audit of the packages on your machine, sends it to SafeDep Cloud, and adds a daily audit job. |
+    | `inventory` | Installs [Vet](/governance/vet/overview), runs a first audit of the packages on your machine, sends it to SafeDep Cloud, and adds a daily audit job. The daily audit also scans the code folders that you name. |
     | `mcp` | Adds the [SafeDep MCP server](/ai-security/mcp-server) to each AI coding agent on your machine. With no agent on the machine, the setup skips it. |
 
     To skip a use case, add `--without`, as in `safedep setup install --without inventory,mcp`. To see the plan and change nothing, add `--check`.
+
+    Before the plan, the setup asks once: `Where do you keep your code?`. Type the folders that hold your repositories, separated by commas, as in `~/code, ~/work`. The daily audit then sends the package names, versions, and file paths of the repositories in those folders to SafeDep Cloud. To skip, press Enter. To change the folders later, run `safedep setup install --inventory-projects ~/code`. Repeat the flag for each folder. `--inventory-projects=` alone stops the scan.
 
     When the setup is done, open a new terminal.
 
@@ -88,10 +90,12 @@ You can also go to [app.safedep.io](https://app.safedep.io) and select **Endpoin
 
   ```bash
   safedep auth login --api-key --tenant your-team.your-org.safedep.io
-  safedep setup install --yes
+  safedep setup install --yes --inventory-projects ~/code
   ```
 
-  The tenant must exist. With an API key, the setup creates no tenant and starts no trial.
+  The tenant must exist. With an API key, the setup creates no tenant and starts no trial. With `--yes`, the setup asks no question. Name the code folders with `--inventory-projects`, or leave the flag out to scan none.
+
+- **`safedep setup status` reports `CODE_FOLDER_MISSING`.** A code folder that you named is gone, and the daily audit stops. Run `safedep setup install` again to drop the missing folder, or name the folders again with `--inventory-projects`.
 
 - **The test package installs.** Run `type npm` on macOS or Linux, or `Get-Command npm` in PowerShell. If it resolves to the real package manager, run `safedep setup install` again and open a new terminal. On Windows, see the note in [Run the setup](#set-up-safedep).
 
