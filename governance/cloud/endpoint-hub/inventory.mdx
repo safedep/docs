@@ -1,97 +1,89 @@
 ---
 title: "Endpoint Inventory"
 sidebarTitle: "AI Tool Inventory"
-description: "View AI tools, Agent Skills, MCP servers, and coding agents discovered on your endpoints in SafeDep Cloud"
+description: "See the coding agents, MCP servers, agent skills and IDE extensions on your endpoints in SafeDep Cloud, with vet endpoint audit."
 ---
 
-Endpoint inventory shows what AI tooling is active across your endpoints (developer machines, CI runners, agent sandboxes). It is powered by `vet endpoint scan`, which runs locally to discover AI tools, Agent Skills, MCP servers, coding agents, and IDE extensions, then delivers them to SafeDep Cloud when credentials are configured.
+import InstallCli from '/snippets/install-safedep-cli.mdx';
 
-<iframe 
-  width="100%" 
-  height="315" 
-  src="https://www.youtube.com/embed/d_qsR2RR6eY" 
-  title="Endpoint Inventory for AI Tools, Skills & CLI Utilities" 
-  frameBorder="0" 
-  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" 
-  allowFullScreen
-></iframe>
+The endpoint inventory shows the AI tools on each endpoint, such as a developer machine or a CI runner. `vet endpoint audit` runs on the machine. It finds the coding agents, MCP servers, agent skills, CLI tools and IDE extensions, and sends them to SafeDep Cloud when it has credentials.
 
-## Prerequisites
+The same audit also sends the package versions of the machine. To see them, go to [Installed packages](/governance/cloud/endpoint-hub/installed-packages).
 
-- `vet` [installed](/governance/vet/quickstart)
-- A SafeDep Cloud account with an API key and tenant domain (see [Cloud quickstart](/governance/cloud/quickstart))
-- The SafeDep Cloud **Team** or **Enterprise** plan for Endpoint Hub and SQL queries. See [pricing](https://safedep.io/pricing).
+<Note>
+  Endpoint Hub needs the SafeDep Cloud **Team** or **Enterprise** plan. See [pricing](https://safedep.io/pricing).
+</Note>
 
-## Enable inventory sync
+## Send the inventory of your machine
+
+<Tabs>
+  <Tab title="SafeDep CLI">
+    The SafeDep CLI installs vet, runs the first audit and adds a daily audit job for the current user.
+
+    <Steps>
+      <Step title="Install the SafeDep CLI">
+        <InstallCli />
+      </Step>
+      <Step title="Run the setup">
+        ```bash
+        safedep setup install
+        ```
+
+        The command signs you in, then sets up each use case. The `inventory` use case runs the audit.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="vet only">
+    <Steps>
+      <Step title="Install vet">
+        Follow [Install vet](/governance/vet/quickstart#install-vet) in the vet quickstart.
+      </Step>
+      <Step title="Save your credentials">
+        ```bash
+        vet auth login
+        ```
+
+        The command asks for your API key and your tenant domain. The **Tenant ID** button on the [API keys settings page](https://app.safedep.io/settings/api-keys) copies the tenant domain. To check the credentials, run `vet auth status`.
+      </Step>
+      <Step title="Run the audit">
+        ```bash
+        vet endpoint audit
+        ```
+
+        The table counts the tools by kind and lists each one, with its client and its path. It shows 10 rows. To list every tool, run `vet report show --all`.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+<Tip>
+  Without credentials, the audit still runs and keeps the inventory in the local report. vet sends no inventory.
+</Tip>
+
+If vet cannot reach SafeDep Cloud, the audit completes, and the report gets an `inventory_sync_unavailable` diagnostic. vet keeps the events and sends them with the next audit.
+
+## See the inventory in SafeDep Cloud
 
 <Steps>
-  <Step title="Configure SafeDep credentials">
-    Run the interactive auth setup, passing your tenant domain as a flag:
-
-    ```bash
-    vet auth configure --tenant <your-tenant-domain>
-    ```
-
-    The tenant domain looks like `your-team.your-org.safedep.io`. The **Tenant ID** button on the [API keys settings page](https://app.safedep.io/settings/api-keys) shows it. The command asks for your **API key**. Then check the credentials:
-
-    ```bash
-    vet auth verify
-    ```
-
-    To use environment variables instead, see [CI/CD pipelines](/governance/cloud/authentication#cicd-pipelines). To fix an error, see [Troubleshooting](/governance/cloud/authentication#troubleshooting).
+  <Step title="Open the endpoint">
+    Sign in to [app.safedep.io](https://app.safedep.io), select **Endpoints**, and select your endpoint.
   </Step>
-
-  <Step title="Run an endpoint scan">
-    ```bash
-    vet endpoint scan
-    ```
-
-    ```text Example output
-    Discovered 6 item(s) across 3 app(s)
-
-    ┌────────────────┬──────────────────┬───────────────┬─────────┬──────────────────────────────────────────────────┐
-    │ TYPE           │ NAME             │ APP           │ SCOPE   │ DETAIL                                           │
-    ├────────────────┼──────────────────┼───────────────┼─────────┼──────────────────────────────────────────────────┤
-    │ Coding Agent   │ Claude Code      │ Claude Code   │ System  │ /home/user/.claude/settings.json                 │
-    │ MCP Server     │ my-server        │ Claude Code   │ System  │ stdio: npx my-server                             │
-    │ CLI Tool       │ Claude Code      │ Claude Code   │ System  │ /usr/local/bin/claude v2.1.0                     │
-    │ Coding Agent   │ Cursor           │ Cursor        │ System  │ /home/user/.cursor                               │
-    │ Agent Skill    │ golang-pro       │ claude-code   │ Project │ /home/user/project/.claude/skills/golang-pro     │
-    │ Agent Skill    │ security-review  │ Global Skills │ System  │ /home/user/.agents/skills/security-review        │
-    └────────────────┴──────────────────┴───────────────┴─────────┴──────────────────────────────────────────────────┘
-    ```
-
-    `vet endpoint scan` delivers discovered items to SafeDep Cloud in the background. The command waits up to 30 seconds for delivery. If the timeout is reached, any undelivered items are retried automatically on the next run.
-
-    <Tip>
-      Without credentials, `vet endpoint scan` still runs and prints the local table. No data leaves the machine.
-    </Tip>
-  </Step>
-
-  <Step title="View inventory in SafeDep Cloud">
-    Open [app.safedep.io](https://app.safedep.io), select **Endpoints** in the sidebar, and pick your endpoint. Your endpoint appears in the list by your machine's hostname. Open the **AI Tools** tab. It lists the coding agents, MCP servers, and other AI tools from the last scan.
-
-    <img src="/images/cloud/endpoint-ai-tools.png" alt="AI Tools tab of an endpoint in SafeDep Cloud with two coding agents and three MCP servers" />
-
-    To see each discovered item as an event of a scan, open the **Inventory Events** tab.
-
-    <img src="/images/endpoint-hub/endpoint-hub-inventory.png" alt="Inventory Events tab of an endpoint in SafeDep Cloud" />
-
-    <Tip>
-      If your endpoint is not listed, confirm credentials with `vet auth verify` and re-run the scan.
-    </Tip>
+  <Step title="Open the Inventory tab">
+    Select **Inventory**. To show one kind of tool, select **Coding agents**, **MCP servers**, **Agent skills** or **IDE extensions**. The date range of the page applies to this tab.
   </Step>
 </Steps>
 
-## Common scan options
+If your endpoint is not in the list, run `vet doctor` and look at the `credentials` check. Then run the audit again.
 
-- **Project scope only:** `vet endpoint scan --scope project -D /path/to/repo` limits discovery to project-level configs (e.g. `.mcp.json`, `CLAUDE.md`).
-- **System scope only:** `vet endpoint scan --scope system` skips project configs. It is faster on large repositories.
-- **AI tools only:** `vet endpoint scan --kind ai-tool` discovers coding agents, MCP servers, CLI tools, IDE extensions, and project config files. It skips skill directories.
-- **Agent skills only:** `vet endpoint scan --kind agent-skill` discovers agent skill directories only.
-- **JSON report:** `vet endpoint scan --report-json inventory.json` writes a local file in addition to syncing.
-- **CI/CD:** Set `SAFEDEP_API_KEY` and `SAFEDEP_TENANT_ID` as pipeline secrets. Ephemeral runners (e.g. GitHub-hosted) register as a new endpoint per run. Self-hosted runners on a persistent host update the same endpoint.
-- **Suppress table output:** `vet endpoint scan --silent` runs and syncs without printing the local table.
+## Common audit options
+
+- **Every user of the machine:** `sudo vet endpoint audit --all-users` reads the home directory of each user and the machine-wide package folders. It needs root.
+- **Repositories:** `vet endpoint audit --projects ~/code` also checks the agent configs, editor configs and build configs of the repositories under `~/code`. Repeat `--projects` for more folders.
+- **JSON output:** `vet endpoint audit -o json` writes the report to stdout. `--report json=inventory.json` writes it to a file.
+- **CI runner:** set `SAFEDEP_API_KEY` and `SAFEDEP_TENANT_ID` as pipeline secrets. A GitHub-hosted runner shows as one endpoint for each repository, `gh:<repository>`. To set the name of an endpoint, set `SAFEDEP_ENDPOINT_ID`.
+- **Stop the sync:** `vet config set plugins.cloud-inventory.enabled false` turns off the sync. The audit still runs.
+
+For every flag, see [vet endpoint audit](https://github.com/safedep/vet/blob/v2/docs/cmd/endpoint-audit.md).
 
 ## Review AI tools across your team
 
@@ -106,11 +98,15 @@ JOIN endpoints ON endpoints.id = inventory_events.invocation_id
 WHERE inventory_events.item_kind = 'INVENTORY_ITEM_KIND_MCP_SERVER'
 ```
 
-## Next steps
-
 <CardGroup cols={2}>
-  <Card title="AI Tools Discovery" icon="magnifying-glass" href="/ai-security/ai-tools-discovery">
-    Learn what gets discovered and how scopes work
+  <Card title="Installed Packages" icon="box" href="/governance/cloud/endpoint-hub/installed-packages">
+    See the package versions on each machine
+  </Card>
+  <Card title="Discover AI Tools" icon="magnifying-glass" href="/ai-security/ai-tools-discovery">
+    Learn what the audit finds on a machine
+  </Card>
+  <Card title="Deploy vet with MDM" icon="server" href="/governance/vet/mdm/overview">
+    Run the audit on each machine of a fleet
   </Card>
   <Card title="Package Guard" icon="shield" href="/governance/cloud/endpoint-hub/package-guard">
     Track package installs across your endpoints

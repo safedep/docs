@@ -1,13 +1,14 @@
 ---
 title: "Endpoint Hub"
-description: "Visibility into AI tooling and package activity across your developer machines, CI runners, and agent sandboxes"
+description: "Visibility into AI tooling, installed packages and package activity across your developer machines, CI runners, and agent sandboxes"
 ---
 
-Endpoint Hub shows what runs on your [endpoints](/concepts/endpoint), such as developer machines, CI runners and agent sandboxes. Each endpoint in SafeDep Cloud has three views.
+Endpoint Hub shows what runs on your [endpoints](/concepts/endpoint), such as developer machines, CI runners and agent sandboxes. Each endpoint in SafeDep Cloud has four views.
 
-- **Inventory** lists the AI tooling on the endpoint, such as coding agents, MCP servers, Agent Skills, CLI tools and IDE extensions. `vet endpoint scan` finds them and syncs them. They appear in the **AI Tools** and **Inventory Events** tabs.
-- **Package Guard** shows a timeline of package installs. [PMG](/package-security/pmg/quickstart) records them and syncs them. They appear in the **Package Events** tab.
-- **MCP Advisor** lists the packages that your AI coding agents checked through the [SafeDep MCP server](/ai-security/mcp-server), with the verdict of each one. They appear in the **Advisor** tab.
+- **Inventory** lists the AI tooling on the endpoint, such as coding agents, MCP servers, agent skills and IDE extensions. `vet endpoint audit` finds them and sends them. They appear in the **Inventory** tab.
+- **Installed packages** lists the package versions on a developer machine. `vet endpoint audit` finds them and sends them. They appear in the **Installed packages** tab.
+- **Package Guard** shows a timeline of package installs. [PMG](/package-security/pmg/quickstart) records them and syncs them. They appear in the **Blocked packages** and **Package events** tabs.
+- **MCP Advisor** lists the packages that your AI coding agents checked through the [SafeDep MCP server](/ai-security/mcp-server), with the verdict of each one. They appear in the **MCP advisor** tab.
 
 To open an endpoint, select **Endpoints** in the [app.safedep.io](https://app.safedep.io) sidebar. Without SafeDep Cloud credentials, vet and PMG still run, and nothing syncs to SafeDep Cloud.
 
@@ -19,7 +20,10 @@ Endpoint Hub needs the SafeDep Cloud **Team** or **Enterprise** plan. See [prici
 
 <CardGroup cols={2}>
   <Card title="Inventory" icon="boxes-stacked" href="/governance/cloud/endpoint-hub/inventory">
-    Discover AI tools, Agent Skills, MCP servers, and coding agents on your endpoints
+    See the AI tools, agent skills, MCP servers, and coding agents on your endpoints
+  </Card>
+  <Card title="Installed Packages" icon="box" href="/governance/cloud/endpoint-hub/installed-packages">
+    See the package versions on each machine, and find the machines that have one version
   </Card>
   <Card title="Package Guard" icon="shield" href="/governance/cloud/endpoint-hub/package-guard">
     Track package installs and usage across your endpoints

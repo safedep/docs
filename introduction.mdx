@@ -5,11 +5,11 @@ description: "SafeDep protects developers and AI coding agents against malicious
 
 SafeDep protects developers and AI coding agents against malicious open source components. You can inspect the code you write. You cannot inspect everything you depend on, such as packages, IDE extensions, Agent Skills, MCP servers, and GitHub repositories. Every one of them can carry a supply chain attack, and campaigns like Shai-Hulud, Miasma, and S1ngularity spread exactly this way. SafeDep closes this blind spot. It blocks malicious components before their code runs, and it gives you visibility and policy over everything else you depend on.
 
-Its core tools ([Vet](/governance/vet/overview), [PMG](/package-security/pmg/overview), [xBom](/governance/xbom/overview), and [Gryph](/ai-security/gryph-overview)) are free, open source, and usable without a SafeDep account. [SafeDep Cloud](/governance/cloud/overview) is the control plane, data lake, and intelligence layer for a team or an organization. Vet, PMG, and the GitHub and Bitbucket apps send their data to it, and the pull request checks and PMG apply its policy.
+Its core tools ([vet](/governance/vet/overview), [PMG](/package-security/pmg/overview), [xBom](/governance/xbom/overview), and [Gryph](/ai-security/gryph-overview)) are free, open source, and usable without a SafeDep account. [SafeDep Cloud](/governance/cloud/overview) is the control plane, data lake, and intelligence layer for a team or an organization. PMG, `vet endpoint audit`, and the GitHub and Bitbucket apps send their data to it, and the pull request checks and PMG apply its policy.
 
 ## Protect your machine in five minutes
 
-Install the SafeDep CLI and run `safedep setup install`. The one command installs PMG and Vet, connects your package managers to PMG, and adds the SafeDep MCP server to your AI coding agents.
+Install the SafeDep CLI and run `safedep setup install`. The one command installs PMG and vet, connects your package managers to PMG, and adds the SafeDep MCP server to your AI coding agents.
 
 <Card title="Quickstart" icon="rocket" href="/get-started/quickstart">
   Install the SafeDep CLI, run the setup, and see SafeDep block a malicious package. The setup signs you in, or creates your account.
@@ -24,19 +24,19 @@ Or pick one task. You can start each one for free.
     PMG wraps your package manager and blocks known malicious packages before their code runs. It is open source and needs no account.
   </Card>
   <Card title="Scan a repository before you merge" icon="magnifying-glass" href="/governance/vet/quickstart">
-    Vet scans your dependencies for malicious packages, vulnerabilities, and policy violations, locally or in CI. It is open source and needs no account.
+    vet scans your dependencies for malicious packages, vulnerabilities, and policy violations, locally or in CI. It is open source and needs no account.
   </Card>
   <Card title="Check every pull request" icon="code-pull-request" href="/governance/integrations/github">
     The SafeDep GitHub App checks each pull request for malicious packages, vulnerabilities, and risky licenses. It is free for public repositories.
   </Card>
   <Card title="Check one dependency against the malware database" icon="box-open" href="/package-security/scan/malware-lookup">
-    Query SafeDep's known malicious packages database for a specific package through Vet. It is a free cloud service and needs no account.
+    Query SafeDep's known malicious packages database for a specific package through vet. It is a free cloud service and needs no account.
   </Card>
   <Card title="Secure your AI coding agent" icon="robot" href="/ai-security/overview">
     Audit what agents read, write, and run, and find the AI tools on a machine, with open source tools. The SafeDep MCP server checks packages for agents. It has a free tier and needs a SafeDep Cloud account.
   </Card>
-  <Card title="Generate an SBOM" icon="boxes-stacked" href="/governance/cyclonedx-sbom">
-    Vet writes a CycloneDX SBOM of your dependencies, and can add the AI SDKs that your code calls. It is open source and needs no account.
+  <Card title="Generate an SBOM" icon="boxes-stacked" href="/governance/vet/dependency-inventory">
+    vet writes a CycloneDX SBOM of your dependencies, with the AI libraries and the crypto that your code calls. It is open source and needs no account.
   </Card>
   <Card title="Make your AI agent SafeDep-fluent" icon="puzzle-piece" href="/get-started/safedep-skill">
     Install the SafeDep skill so your coding agent answers and acts from these docs. It is open source and needs no account.
@@ -51,8 +51,8 @@ Add SafeDep Cloud when you protect more than one developer, apply one policy acr
   <Card title="Cloud Quickstart" icon="rocket" href="/governance/cloud/quickstart">
     Create a tenant, sign in with the safedep CLI, connect a source, and run your first query.
   </Card>
-  <Card title="Connect your sources" icon="plug" href="/governance/cloud/sync">
-    Send Vet scans, PMG events, AI tool inventory, and pull request scan results to your tenant.
+  <Card title="See the packages on each machine" icon="plug" href="/governance/cloud/endpoint-hub/installed-packages">
+    Send the packages and the AI tools of each machine to your tenant with `vet endpoint audit`.
   </Card>
   <Card title="Cloud Policy" icon="scale-balanced" href="/governance/cloud/policy/overview">
     Block and trust packages and set a dependency cooldown for the whole tenant. It needs the Team or Enterprise plan.
