@@ -13,7 +13,7 @@ Errors come back as a non-2xx HTTP status with a JSON body `{"code": "...", "mes
 | `unauthenticated` | 401 | Missing or bad API key, or missing tenant. |
 | `permission_denied` | 403 | Your account does not have Threat Intel Feed access. |
 | `not_found` | 404 | Unknown report id, or a hidden or unknown campaign. |
-| `invalid_argument` | 400 | Unknown `ecosystem` or `verdict` filter value, or a missing required id. |
+| `invalid_argument` | 400 | Unknown `ecosystem`, `verdict` or `decisionAuthority` filter value, a `package` filter with no `ecosystem`, a `version` filter with no `package`, or a missing required id. |
 | `resource_exhausted` | 429 | Rate limit exceeded. Retry after a short wait. |
 | `unimplemented` | 501 | An RPC not available yet (`ListIndicators`, `LookupIndicator`). |
 | `internal` | 500 | An unexpected server-side failure. Retry, and contact SafeDep if it persists. |
