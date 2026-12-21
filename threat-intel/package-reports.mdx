@@ -19,11 +19,14 @@ A paginated feed of reports. The default order is ascending (oldest change first
 | `filters.ecosystem` | enum | One [`Ecosystem`](/threat-intel/schema) value. |
 | `filters.verdict` | enum | `THREAT_VERDICT_SUSPICIOUS` or `THREAT_VERDICT_MALICIOUS`. |
 | `filters.withdrawn` | bool | Omit to include withdrawn reports (default). `false` excludes them. `true` returns only them. |
+| `filters.package` | object | Only reports about one package: `{"ecosystem": "...", "name": "..."}`. `ecosystem` is required. See [Look up one package](#look-up-one-package). |
+| `filters.version` | string | Only reports that list this version, and reports that cover every version. Requires `filters.package`. |
+| `filters.decisionAuthority.anyOf` | enum[] | Only reports whose current verdict comes from one of these sources: `DECISION_AUTHORITY_SAFEDEP` or `DECISION_AUTHORITY_OSV`. See [Filter by verdict source](#filter-by-verdict-source). |
 
 All filters combine with AND. The feed includes withdrawn reports by default, so you learn about retractions.
 
 <Warning>
-The `ecosystem` and `verdict` filters **fail closed**. An unknown or unspecified value is an `invalid_argument` error, not a dropped filter. Use the exact enum names from the [schema reference](/threat-intel/schema).
+The `ecosystem`, `verdict` and `decisionAuthority` filters **fail closed**. An unknown or unspecified value is an `invalid_argument` error, not a dropped filter. Use the exact enum names from the [schema reference](/threat-intel/schema).
 </Warning>
 
 **Response:** `packageReports` (an array of [`PackageReport`](/threat-intel/schema)) and `pagination`.
@@ -57,6 +60,58 @@ curl -sS "$TI/ListPackageReports" \
   -H "X-Tenant-ID: $SAFEDEP_TENANT_ID" \
   -d '{"pagination":{"pageSize":50},"filters":{"withdrawn":false}}'
 ```
+
+### Look up one package
+
+Set `filters.package` to get the reports about one package. Add `filters.version` to narrow them to one version.
+
+```bash
+# all reports about the npm package express-logger-pro
+curl -sS "$TI/ListPackageReports" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: $SAFEDEP_API_KEY" \
+  -H "X-Tenant-ID: $SAFEDEP_TENANT_ID" \
+  -d '{"filters":{"package":{"ecosystem":"ECOSYSTEM_NPM","name":"express-logger-pro"}}}'
+
+# only reports that apply to version 9.9.9
+curl -sS "$TI/ListPackageReports" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: $SAFEDEP_API_KEY" \
+  -H "X-Tenant-ID: $SAFEDEP_TENANT_ID" \
+  -d '{"filters":{"package":{"ecosystem":"ECOSYSTEM_NPM","name":"express-logger-pro"},"version":"9.9.9"}}'
+```
+
+- One package can have more than one report, for example one for each investigation, or one for a single version and one for every version. To get one answer for the package, such as all its campaigns, combine the reports.
+- A version filter also returns reports that cover every version of the package.
+- For a Packagist package, set `name` to `vendor/name`.
+
+### Filter by verdict source
+
+Each report shows who issued its current verdict:
+
+| Field | Meaning |
+|---|---|
+| `decisionAuthority` | `DECISION_AUTHORITY_SAFEDEP` (a SafeDep agent or researcher) or `DECISION_AUTHORITY_OSV` (the [OSV malicious packages database](https://github.com/ossf/malicious-packages)). |
+| `sourceRecordId` | The ID of the record at the source. A package URL for SafeDep, for example `pkg:npm/express-logger-pro@9.9.9`. A MAL-ID for OSV, for example `MAL-2026-1234`. Missing if unknown. |
+
+Set `filters.decisionAuthority.anyOf` to get reports from some sources only:
+
+```bash
+# only reports whose verdict comes from OSV
+curl -sS "$TI/ListPackageReports" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: $SAFEDEP_API_KEY" \
+  -H "X-Tenant-ID: $SAFEDEP_TENANT_ID" \
+  -d '{"filters":{"decisionAuthority":{"anyOf":["DECISION_AUTHORITY_OSV"]}}}'
+```
+
+Omit the filter, or send an empty `anyOf`, to get reports from all sources.
+
+<Warning>
+A report can change its source without a withdrawal. For example, a SafeDep researcher verifies a report that came from OSV, and the report stops matching an OSV filter. If you keep a local mirror, pull all changes and filter by source on your side.
+</Warning>
+
+Use `reportId`, not `sourceRecordId`, to identify a report. More than one report can have the same package URL.
 
 ## GetPackageReport
 
