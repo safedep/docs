@@ -8,13 +8,13 @@ Traditional BOM tools read only manifest files such as `requirements.txt` or `po
 xBom finds evidence of AI SDKs, cloud APIs and cryptography in Python and Java code, with partial JavaScript support, as of v0.0.3. It writes a standard CycloneDX BOM. Community signatures detect each component. The signatures are built into xBom, so to add one, contribute it to the xBom repository.
 
 <Note>
-  For an SBOM or an AI BOM, use vet. See [Generate an SBOM](/governance/cyclonedx-sbom) and [Detect Shadow AI in Code](/governance/shadow-ai-detection). Vet uses the same code analysis with more signatures, and writes the AI BOM and the dependency SBOM in one CycloneDX file. Use xBom when you want only the components that code analysis finds, without a dependency scan.
+  For an SBOM or an AI BOM, use vet. See [Generate an SBOM](/governance/vet/dependency-inventory) and [Detect Shadow AI in Code](/governance/shadow-ai-detection). vet uses the same code analysis with more signatures, and writes the AI BOM and the dependency SBOM in one CycloneDX file. Use xBom when you want only the components that code analysis finds, without a dependency scan.
 </Note>
 
 ## Get started
 
 <CardGroup cols={2}>
-  <Card title="Generate an SBOM" icon="file-lines" href="/governance/cyclonedx-sbom">
+  <Card title="Generate an SBOM" icon="file-lines" href="/governance/vet/dependency-inventory">
     Write a CycloneDX SBOM with vet.
   </Card>
   <Card title="xBom Quickstart" icon="rocket" href="/governance/xbom/quickstart">

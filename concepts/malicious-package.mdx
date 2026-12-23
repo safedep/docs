@@ -20,7 +20,7 @@ SafeDep monitors public package registries and extension marketplaces. It analyz
 - **Dynamic analysis** of its runtime behavior, such as network, file system, and process activity.
 - **Metadata analysis** of the package, its publisher and its distribution pattern.
 
-The verdicts go into SafeDep's known malicious packages database. Vet, PMG, the pull request check and the SafeDep MCP server query this database.
+The verdicts go into SafeDep's known malicious packages database. vet, PMG, the pull request check and the SafeDep MCP server query this database.
 
 ```mermaid
 graph TD
@@ -30,7 +30,7 @@ graph TD
     REVIEW --> VERIFIED[Verified verdict]
     AUTO --> DATABASE[Known malicious packages database]
     VERIFIED --> DATABASE
-    DATABASE --> TOOLS[Vet, PMG, pull request check, MCP server]
+    DATABASE --> TOOLS[vet, PMG, pull request check, MCP server]
 ```
 
 ## Automated and verified verdicts
@@ -42,13 +42,12 @@ A malware verdict is one of two kinds:
 
 Tools act on both kinds. On a developer machine, PMG blocks a package with a verified verdict. For a package with an automated verdict, PMG asks you to confirm before it installs. With `--paranoid`, PMG blocks it instead.
 
-### Classification levels
+### How vet reports a verdict
 
-Vet reports each analyzed package at one of three levels:
+vet reports a package version with a verdict as one of two findings:
 
-- **SAFE:** the analysis found no malicious behavior.
-- **SUSPICIOUS:** the package has an automated verdict.
-- **MALICIOUS:** the package has a verified verdict. With `vet scan --malware-trust-tool-result`, an automated verdict with high confidence is also MALICIOUS.
+- **`malware`** (critical): the package has a verified verdict.
+- **`suspicious-package`** (high): the package has an automated verdict.
 
 ## Blocking malicious packages
 
@@ -56,7 +55,7 @@ Detection is how SafeDep knows a package is malicious. Blocking it is the job of
 
 - [PMG](/package-security/pmg/overview) blocks them at install time on developer machines.
 - The [PMG GitHub Action](/package-security/pmg/github-actions) blocks them in CI. No one can confirm an install in CI, so PMG also blocks each package with an automated verdict.
-- [Vet](/governance/vet/overview) blocks them in CI/CD.
+- The [vet GitHub Action](/package-security/vet/github-actions) fails a pull request check when the change adds a package with a verified verdict.
 - The pull request check of the [SafeDep GitHub App](/governance/integrations/github) fails when a pull request adds a package with a verified verdict.
 - The [SafeDep MCP server](/ai-security/mcp-server) lets AI coding agents check a package before suggesting it.
 

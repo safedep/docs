@@ -71,7 +71,7 @@ These gaps are accepted in this release:
 - PMG fetches the policy in the background after a command, at most once every 5 minutes. The first install after a new block can use the previous policy.
 - PMG checks a block entry only when the package file downloads through its proxy. An install that takes the package file from the package manager cache skips the block. Examples are the npm cache, the pip cache, the pnpm store, the Go module cache and the Cargo registry cache.
 - The dependency cooldown applies only to registry requests that go through the PMG proxy. An install that sends no registry request, such as an offline install from the cache, skips the cooldown.
-- Vet does not read the cloud policy. The pull request check does not apply the dependency cooldown, and reports a malware verdict that is not verified without failing on it.
+- vet does not read the cloud policy. The pull request check does not apply the dependency cooldown, and reports a malware verdict that is not verified without failing on it.
 
 ## Related
 

@@ -53,21 +53,21 @@ To also protect this machine and send its package installs and inventory to your
 A new tenant is empty until a tool syncs data into it. Pick the source that matches what you want to see:
 
 <CardGroup cols={2}>
-  <Card title="Repository scans" icon="magnifying-glass" href="/governance/cloud/sync">
-    Sync packages, vulnerabilities, and policy violations from `vet scan`, locally or in CI/CD. This needs the Team or Enterprise plan
+  <Card title="Installed packages" icon="box" href="/governance/cloud/endpoint-hub/installed-packages">
+    Send the package versions on each machine with `vet endpoint audit`. This needs the Team or Enterprise plan
   </Card>
   <Card title="Package installs" icon="shield" href="/governance/cloud/endpoint-hub/package-guard">
     Track package manager activity on developer machines with PMG
   </Card>
   <Card title="AI tool inventory" icon="boxes-stacked" href="/governance/cloud/endpoint-hub/inventory">
-    Discover coding agents, MCP servers, and Agent Skills on endpoints with `vet endpoint scan`
+    Discover coding agents, MCP servers, and Agent Skills on endpoints with `vet endpoint audit`
   </Card>
   <Card title="GitHub App" icon="github" href="/governance/integrations/github">
     Scan pull requests with zero setup and link the installation to your tenant
   </Card>
 </CardGroup>
 
-Once PMG or `vet endpoint scan` reports from a machine, check your fleet from the CLI:
+Once PMG or `vet endpoint audit` reports from a machine, check your fleet from the CLI:
 
 ```bash
 safedep endpoint status

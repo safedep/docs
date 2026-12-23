@@ -53,9 +53,9 @@ Include these details in your question. Remove sensitive information first.
 To get more detailed log output:
 
 ```bash
-# vet: show the debug log in the terminal, or write it to a file
-vet scan -D /path/to/repo -l- -d
-vet scan -D /path/to/repo -l /tmp/vet.log -d
+# vet: show each diagnostic and the parser logs, or check the installation
+vet scan -v
+vet doctor
 
 # PMG: show the debug log, and write the logs to a file
 pmg --debug --log /tmp/pmg.log npm install <package>
