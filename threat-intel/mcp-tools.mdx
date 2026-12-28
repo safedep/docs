@@ -33,11 +33,11 @@ Send a value as you found it, with no type. SafeDep also reads defanged values, 
 
 | Value | Rule |
 |---|---|
-| Host, IP address | A host matches only itself. `a.example.com` does not match a record for `example.com`. |
+| Host, IP address | A host matches only itself. `a.example.com` does not match a record for `example.com`, so send the parent domain too. |
 | URL, `host:port` | SafeDep looks up the full value, the host with its port, and the host. `match.part` says which one decided the status. |
 | File hash | MD5, SHA-1, SHA-256 or SHA-512. |
 | Git commit | Send the full hash. A short hash returns `not_checked`. |
-| Repository | Send `https://github.com/owner/name`. |
+| Repository | Send `https://github.com/owner/name`. To check the commits of a repository, use `lookup_packages` with the ecosystem `github_repository`. |
 | Wallet | Send the address. If you know the chain, also send the [CAIP-10](https://chainagnostic.org/CAIPs/caip-10) form, `namespace:reference:address`. SafeDep records many wallets with their chain, and the address alone does not match them. |
 
 <Warning>
@@ -48,7 +48,7 @@ Do not send a file name or a file path. SafeDep does not look them up, and a fil
 
 - `ecosystem` is `npm`, `pypi`, `maven`, `go`, `cargo`, `rubygems`, `nuget`, `packagist`, `github_actions`, `github_repository` or another ecosystem of SafeDep. The OSV and purl names, such as `crates.io` and `golang`, work too.
 - `name` is the name in the registry, for example `@scope/name`.
-- `version` is the exact version, not a range. For a GitHub repository or an Action, it is a commit or a tag.
+- `version` is the exact version, not a range. A Go version starts with `v`, for example `v1.3.1`. For a GitHub repository or an Action, it is the full hash of a commit, or a tag.
 
 ## Indicator statuses
 
