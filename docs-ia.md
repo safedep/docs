@@ -16,7 +16,7 @@ Seven tabs — solution tabs at the core, plus supporting tabs.
 | **Package Security** | Block malicious packages at install time — on dev machines and in CI/CD — and scan any component on demand before use | Block at Install · Deploy to a Fleet · Block in CI and Servers · Scan Before Use |
 | **AI Agent Security** | Discover, audit, and control what AI agents access and run | Flat page list (no groups) |
 | **Visibility & Governance** | Scan repos, SBOMs, and CI/CD for supply-chain risk; deploy fleet tooling; manage policy and org-wide cloud visibility | Repository Scanning · Bill of Materials · AI Visibility · CI/CD Integrations · SafeDep Cloud (nests Set Up, Endpoint Hub, Investigate, Integrate, Account) · Cloud Policy |
-| **Threat Intel** | Consume the malicious-package feed as an API: reports and campaigns. Subscription-gated (`FEATURE_THREAT_INTEL_FEED`) | Getting Started · Use the Feed · Integrations · Schema & Errors |
+| **Threat Intel** | Use SafeDep's malicious-package data: mirror it as an API feed (reports and campaigns), or let a SOC agent investigate with the Threat Intel MCP server. Subscription-gated (`FEATURE_THREAT_INTEL_FEED`) | Getting Started · Use the Feed · Connect an Agent · Integrations · Schema & Errors |
 | **Reference** | Exact syntax, flags, API specs — no explanation | vet Query & Policy · Cloud Policy · Endpoint Hub · API & Automation |
 | **Community & Support** | Community resources, FAQ, changelog | Community · Support · Changelog |
 
@@ -66,6 +66,7 @@ Every structural decision derives from these rules. Full rationale in `docs-ia-p
 | Connects or sets up a tool that enforces the cloud policy | That tool's outcome tab | The tool's group, with a card from Cloud Policy (example: `package-security/pmg/cloud-policy`) |
 | Is an independent capability with its own data and workflow that the policy only references (for example a catalog of approved components) | Visibility & Governance | Its own group |
 | Covers consuming the malicious-package feed (reports, campaigns, feed API) | Threat Intel | Getting Started / Use the Feed / Schema & Errors |
+| Covers investigating an alert or an incident with an agent over the Threat Intel MCP server | Threat Intel | Connect an Agent (the MCP server that checks packages before an install stays in AI Agent Security) |
 | Is pure lookup (syntax, flags, API) | Reference | vet Query & Policy / Cloud Policy / Endpoint Hub / API & Automation |
 | Is community/support | Community & Support | Community / Support |
 | Records what SafeDep shipped (changelog) | Community & Support | Changelog (`changelog/<year>`, one page for each year, written with the `writing-changelog` skill) |
@@ -166,6 +167,7 @@ Don't mix Diátaxis types within a single page.
 **Threat Intel** *(tab landing: `threat-intel/overview`)*
 - Getting Started: `threat-intel/quickstart`, `threat-intel/concepts`
 - Use the Feed: `threat-intel/connecting`, `threat-intel/pagination`, `threat-intel/package-reports`, `threat-intel/campaigns`, `threat-intel/recipes`
+- Connect an Agent: `threat-intel/mcp-server` (how-to), `threat-intel/mcp-tools` (reference)
 - Integrations: `threat-intel/integrations/jfrog-xray`
 - Schema & Errors: `threat-intel/schema`, `threat-intel/errors`, `threat-intel/sdks`
 
@@ -182,9 +184,11 @@ Don't mix Diátaxis types within a single page.
 
 Notes:
 - AI Agent Security is scoped to securing AI coding *agents*. AI SDKs inside your application are a supply-chain concern, so Shadow AI Detection (which also covers the AI BOM) sits in Visibility & Governance › AI Visibility. It keeps its own page and URL because people search for "shadow AI".
-- Threat Intel is the subscription-gated feed API (`FEATURE_THREAT_INTEL_FEED`). `threat-intel/schema` links out to the public `buf.build/safedep/api` module instead of restating field tables (R6). JFrog Xray stays here because it is gated on the feed add-on (see §8).
+- Threat Intel is the subscription-gated data product (`FEATURE_THREAT_INTEL_FEED`): the feed API and the Threat Intel MCP server. `threat-intel/schema` links out to the public `buf.build/safedep/api` module instead of restating field tables (R6). JFrog Xray stays here because it is gated on the feed add-on (see §8).
 
-Total: **117 pages** (counted from `docs.json`).
+- SafeDep hosts two MCP servers, and each has one page. `ai-security/mcp-server` is the SafeDep MCP server: coding agents check a package before an install (AI Agent Security). `threat-intel/mcp-server` is the Threat Intel MCP server: SOC agents investigate (Threat Intel). Both pages show the same comparison table from `snippets/mcp-servers.mdx`. Change the table there. Always write the full name of the server that you mean.
+
+Total: **121 pages** (counted from `docs.json`).
 
 ---
 
@@ -205,7 +209,7 @@ Total: **117 pages** (counted from `docs.json`).
 
 ### Threat Intelligence tab — SHIPPED as "Threat Intel" (2026-08-20)
 
-The productized feed shipped as the **Threat Intel** tab (path prefix `threat-intel/`), placed after Visibility & Governance. It documents the subscription-gated Threat Intel Feed API (`safedep.services.threatintel.v1.ThreatIntelService`, gated on `FEATURE_THREAT_INTEL_FEED`, served on `api.safedep.io`). The label was chosen as "Threat Intel" (shorter nav form of the industry category below) over the mechanism-shaped "Feed". Documented RPCs: package reports and campaigns. Snapshots (`ListSnapshots`, `GetSnapshotDownloadUrl`) are implemented in the deployed service but intentionally left undocumented until GA/polished; the indicator RPCs (`ListIndicators`, `LookupIndicator`) return `unimplemented`. The scope and rules below remain the governing constraints as the tab grows.
+The productized feed shipped as the **Threat Intel** tab (path prefix `threat-intel/`), placed after Visibility & Governance. It documents the subscription-gated Threat Intel Feed API (`safedep.services.threatintel.v1.ThreatIntelService`, gated on `FEATURE_THREAT_INTEL_FEED`, served on `api.safedep.io`). The label was chosen as "Threat Intel" (shorter nav form of the industry category below) over the mechanism-shaped "Feed". Documented RPCs: package reports and campaigns. Snapshots (`ListSnapshots`, `GetSnapshotDownloadUrl`) are implemented in the deployed service but intentionally left undocumented until GA/polished; `ListIndicators` returns `unimplemented`. `LookupIndicator` works since the release of the Threat Intel MCP server and has no docs yet. The **Connect an Agent** group documents the MCP server. The scope and rules below remain the governing constraints as the tab grows.
 
 **Original planning note (retained for rationale):**
 

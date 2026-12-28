@@ -46,6 +46,7 @@ You may not work around these without updating `docs-ia.md` first.
 | Covers AI agent discovery, audit, or control | AI Agent Security |
 | Covers scanning repos / SBOMs / CI/CD for risk | Visibility & Governance |
 | Covers endpoint inventory or org access in SafeDep Cloud | Visibility & Governance › SafeDep Cloud / Endpoint Hub |
+| Covers the malicious-package feed, or an investigation with an agent over the Threat Intel MCP server | Threat Intel |
 | Changes a cloud policy setting, package rule or policy module | Visibility & Governance › Cloud Policy (one subgroup per capability when there is more than one) |
 | Connects or sets up a tool that enforces the cloud policy | That tool's outcome tab, with a card from Cloud Policy |
 | Is an independent capability with its own data and workflow that the policy only references (for example a catalog of approved components) | Its own group in Visibility & Governance |
@@ -76,6 +77,7 @@ You may not work around these without updating `docs-ia.md` first.
 | `package-security/` | Package Security |
 | `ai-security/` | AI Agent Security |
 | `governance/` | Visibility & Governance |
+| `threat-intel/` | Threat Intel |
 | `reference/` | Reference |
 
 Legacy paths (`vet/`, `pmg/`, `xbom/`, `cloud/`, `apps/`, `scan/`) are **grandfathered** — don't move files without a `redirects` entry in `docs.json`. New pages use the solution-aligned prefixes above.
@@ -100,7 +102,7 @@ See `products.md` in this skill for: per-product one-liner, source repo path, do
 - **pmg**: blocks malicious packages at install time. Tab: Package Security.
 - **gryph**: records the file reads, file writes and commands of an AI coding agent in a local audit log. An optional policy can block an action. The policy is off by default. Gryph is **not** a sandbox. Tab: AI Agent Security.
 - **xBom**: a standalone tool that makes an xBOM or SBOM with static code analysis. Tab: Visibility & Governance, group Bill of Materials.
-- **MCP**: the SafeDep MCP server for AI coding tools. Tab: AI Agent Security, page `ai-security/mcp-server`.
+- **MCP**: two hosted servers. Never write "the MCP server" when a reader can mix them up. The **SafeDep MCP server** checks a package before a coding agent installs it. Tab: AI Agent Security, page `ai-security/mcp-server`. The **Threat Intel MCP server** lets a SOC agent investigate. Tab: Threat Intel, pages `threat-intel/mcp-server` and `threat-intel/mcp-tools`. The comparison table is in `snippets/mcp-servers.mdx`.
 - **vet-action**: a GitHub Action. Split its pages by use case. A page about blocking goes to Package Security. A page about scanning goes to Visibility & Governance.
 - **SafeDep Cloud and Endpoint Hub**: the hosted control plane, closed source. Tab: Visibility & Governance. The public API is at [`buf.build/safedep/api`](https://buf.build/safedep/api), with the canonical schemas and the generated SDKs. Link to it. Do not repeat it (R6).
 - **Malysis**: the intelligence layer. It is **never** a product tab or a sidebar group (R4).

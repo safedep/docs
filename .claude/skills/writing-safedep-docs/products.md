@@ -43,11 +43,24 @@
 
 ## SafeDep MCP server
 
-- **One-liner:** A Model Context Protocol (MCP) server that exposes SafeDep's package-intelligence and vet capabilities to AI coding tools (Claude Code, Cursor, etc.) so the agent can ask "is this package safe?" before suggesting `npm install`.
-- **What it is:** Not a separate repo — lives inside the vet repo at `mcp/`.
-- **Docs home:** **AI Agent Security** (`ai-security/mcp-server`). Hosted endpoint: `mcp.safedep.io`. The `safedep` CLI configures it via `safedep setup mcp install`.
-- **Where to read up-to-date facts:** `mcp/` in the vet repo; `safedep-cli` for the `setup mcp` flow.
+- **One-liner:** A hosted Model Context Protocol (MCP) server for AI coding tools (Claude Code, Cursor, etc.). The agent calls `check_package_security` before it installs a package.
+- **What it is:** A hosted, closed-source service. Address: `https://mcp.safedep.io/model-context-protocol/threats/v1/mcp`. Every plan has it, and the Free plan has a monthly quota.
+- **Docs home:** **AI Agent Security** (`ai-security/mcp-server`). The `safedep` CLI configures it with `safedep setup mcp install`, under the name `safedep`.
+- **Where to read up-to-date facts:** the tool descriptions that the server returns for `tools/list`. `docs/cmd/setup-mcp-install.md` in `safedep/cli` for the setup flow.
+- **Not the Threat Intel MCP server:** the next card is another server, with another address and other tools.
 - **Distinction:** MCP = give SafeDep *to* the AI tool (the agent can ask "is this package safe?"). Gryph = *observe and record* what the AI tool does, and optionally block an action with a policy. Different products, both under AI Agent Security, never conflate them.
+
+---
+
+## Threat Intel MCP server
+
+- **One-liner:** A hosted MCP server that lets a SOC or incident-response agent look up hosts, file hashes, commits, packages and campaigns in SafeDep Threat Intel.
+- **What it is:** The same host as the SafeDep MCP server, at another address: `https://mcp.safedep.io/model-context-protocol/threat-intel/v1/mcp`. Streamable HTTP only. Five read-only tools: `search_campaigns`, `lookup_indicators`, `lookup_packages`, `get_campaign`, `get_package_report`. All tenants see the tools. Only a tenant with `FEATURE_THREAT_INTEL_FEED` gets answers.
+- **Docs home:** **Threat Intel › Connect an Agent**: `threat-intel/mcp-server` (how-to) and `threat-intel/mcp-tools` (reference). `snippets/mcp-servers.mdx` holds the comparison of the two servers.
+- **Config name:** `safedep-threat-intel`. The `safedep` CLI writes, renews and removes only the entry `safedep`, so it never sets up this server.
+- **Say it right:** `no_record` is not "safe". `not_checked`, `unavailable` and an error are "SafeDep did not look". The answers never tell an agent to block something.
+- **Lookup traps:** `lookup_indicators` does not look up file names, but a name such as `setup.py` returns `no_record`. Many wallets are recorded in the CAIP-10 form, and the address alone does not match them.
+- **Where to read up-to-date facts:** the tool descriptions and input schemas that the server returns for `tools/list`.
 
 ---
 
@@ -97,7 +110,7 @@
 - **One-liner:** A subscription feed of malicious open-source packages, delivered as an incremental API stream of reports and campaigns.
 - **What it is:** The productized, user-facing surface of SafeDep's malware intelligence (Malysis). A ConnectRPC service, `safedep.services.threatintel.v1.ThreatIntelService`, on the data plane (`api.safedep.io`). Gated on the `FEATURE_THREAT_INTEL_FEED` entitlement (a paid add-on, `BILLING_ADD_ON_THREAT_INTEL_FEED`); no free/anonymous tier. This is the *product*, not the pipeline (R4): the Malysis pipeline underneath still never gets a tab.
 - **Docs home:** **Threat Intel** tab (`threat-intel/`), landing at `threat-intel/overview`. Placed after Visibility & Governance.
-- **Documented RPCs:** `ListPackageReports`, `GetPackageReport`, `ListCampaigns`, `GetCampaign`, `GetCampaignPackageReports`. **Implemented in the deployed service but intentionally NOT documented (not GA/polished as of 2026-08-20):** `ListSnapshots`, `GetSnapshotDownloadUrl` — do not add snapshot docs back without a GA signal from the team. **Not available at all** (return `unimplemented`): `ListIndicators`, `LookupIndicator`. The live/unimplemented split is set in `control-tower/microservices/threatintel/handler.go` (the deployed contract); handler wiring is the source of truth for what a customer can call, not the `api/` repo's local `threat_intel.proto`.
+- **Documented RPCs:** `ListPackageReports`, `GetPackageReport`, `ListCampaigns`, `GetCampaign`, `GetCampaignPackageReports`. **Implemented in the deployed service but intentionally NOT documented (not GA/polished as of 2026-08-20):** `ListSnapshots`, `GetSnapshotDownloadUrl`. Do not add snapshot docs back without a GA signal from the team. **Not available at all** (returns `unimplemented`): `ListIndicators`. **Implemented and not documented yet:** `LookupIndicator` (one indicator by type and exact value). The live/unimplemented split is set in `control-tower/microservices/threatintel/handler.go` (the deployed contract); handler wiring is the source of truth for what a customer can call, not the `api/` repo's local `threat_intel.proto`.
 - **Key facts (verified 2026-08-20):** page caps 100 (reports, campaigns); reports cursor `(updated_at, report_id)`, campaigns `(last_activity_at, external_id)`; only **active** campaigns are served (`ScopeAvailableCampaigns`); ecosystem/verdict filters **fail closed** on an unusable value; ecosystem filter accepts any `Ecosystem` enum value except `UNSPECIFIED` (18 values on `main`, including `GITLAB_REPOSITORY` = 17 and `BITBUCKET_REPOSITORY` = 18). `ThreatActor` = `actorId` + `name` + `aliases`; `Campaign` has its own `iocs` (field 13) and `iocCount` is the size of that field, not a member aggregate. Headers: `Authorization` (key as-is, no `Bearer`) + `X-Tenant-ID`.
 - **Stale-checkout trap (cost 2 doc errors here):** the sibling `api/` checkout was on a feature branch **27 commits behind `origin/main`**, so its threatintel protos were old. It made me wrongly delete `ECOSYSTEM_GITLAB_REPOSITORY`/`BITBUCKET_REPOSITORY` and `ThreatActor.actor_id` (both present on `main`), and initially muddied `GetCampaignPackageReports` (which `main` and the deployed handler both have). **Always `git fetch` and diff against `origin/main`** (or read the generated code control-tower builds against) before asserting a proto field exists or not. Do not trust the local working tree.
 - **Where to read up-to-date facts:** protos at `api/proto/safedep/services/threatintel/v1/` and `api/proto/safedep/messages/threatintel/v1/`; implementation and the deployed RPC set at `control-tower/microservices/threatintel/` (`handler.go`, `services/`). Because the buf module may not be visible to every account, the docs restate the full contract in `threat-intel/schema` (a deliberate deviation from the usual "link to buf.build, don't restate" rule).
@@ -142,7 +155,7 @@ Never write product behavior from memory. Package managers supported, CLI flags,
 - `cloud.safedep.io`: control plane (JWT / OAuth).
 - `auth.safedep.io`: identity (OAuth2 / OIDC).
 - `community-api.safedep.io`: keyless community API (pmg uses this).
-- `mcp.safedep.io`: hosted MCP server.
+- `mcp.safedep.io`: two hosted MCP servers, at `/model-context-protocol/threats/v1/mcp` (package check) and `/model-context-protocol/threat-intel/v1/mcp` (Threat Intel).
 - GONE: `platform.safedep.io` (retired, never present it as live). Does not exist: `community.safedep.io`.
 
 **vet CLI traps:**
