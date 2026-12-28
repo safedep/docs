@@ -1,0 +1,104 @@
+---
+title: "Read and Compare Saved Scans"
+sidebarTitle: "Saved Scans"
+description: "List the scans that vet saved, show one again in any format, show one finding with its evidence, and compare the findings of two scans."
+---
+
+vet saves each scan in its state directory. The `vet report` commands read the saved scans with no new scan and no call to SafeDep. Run them in the directory that you scanned. If that directory has no scan, vet looks in each parent directory in turn.
+
+## List the saved scans
+
+```bash
+vet report list
+```
+
+The newest scan comes first. Each row has the scan ID, the target, the start time, the status, the package and finding counts and the gate. The table shows the first 8 characters of the scan ID. A unique prefix of the ID is enough in the other commands.
+
+To list the scans of every target, add `--all-targets`.
+
+## Show a scan again
+
+```bash
+vet report show
+```
+
+With no argument, vet shows the last completed scan of the current directory. To show another scan, give its ID, a prefix of its ID or a report file:
+
+```bash
+vet report show 3f2a
+vet report show vet.json
+```
+
+The table shows the ten most severe rows. To show each finding on its own row, add `--all`.
+
+To write the saved scan in another format, use `-o` or `--report`:
+
+```bash
+vet report show last -o markdown
+vet report show 3f2a --report sarif=vet.sarif
+```
+
+To apply a new gate to a saved scan, add `--policy` or `--fail-on`. The saved scan does not change, and the exit code follows the new gate. See [Gate a Scan with a Policy](/governance/vet/policy-gate).
+
+## Show one finding
+
+The scan view and every report print the finding IDs. Give the ID, or a unique prefix of it:
+
+```bash
+vet report finding show f-7c2a
+```
+
+vet shows the control, the severity, the subject, the place, the description, the evidence, the fix and the references. A vulnerability finding also shows its reach, and a `called` finding shows its call path.
+
+To read the finding of another scan, add `--scan` with a scan ID, `last` or a report file.
+
+## Compare two scans
+
+```bash
+vet report diff
+```
+
+With no argument, vet compares the last two completed scans of the current directory. It lists the findings that the newer scan adds and removes, the number of findings that both scans have, and the packages that the newer scan adds and removes. A suppressed finding does not count.
+
+To compare two given scans, give the older one first:
+
+```bash
+vet report diff 9b11 7f3a
+vet report diff base.json head.json
+```
+
+A pull request scan, made with `--base-ref`, holds only the findings of the change. vet warns when you compare it with a full scan, because the diff is then not complete.
+
+## Get JSON output
+
+Each `vet report` command takes `-o json`:
+
+```bash
+vet report list --all-targets -o json
+vet report show last -o json > vet.json
+vet report finding show f-7c2a -o json
+vet report diff base.json head.json -o json
+```
+
+The JSON report has a `header`, a list of `records` and a `trailer`. To print its JSON Schema, run `vet report schema get`.
+
+## Manage the state directory
+
+To see where vet keeps the saved scans, their size and the retention rules, run `vet state show`. To delete scans or the enrichment cache, run `vet state delete`. To scan with no saved state, add `--ephemeral` to `vet scan`.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Gate a Scan with a Policy" icon="shield-check" href="/governance/vet/policy-gate">
+    Test a policy on a saved scan before you use it in CI.
+  </Card>
+  <Card title="Code Usage Analysis" icon="magnifying-glass" href="/governance/vet/code-analysis">
+    Read the reach of a vulnerability and the capabilities of your code.
+  </Card>
+  <Card title="Output and Saved Scans" icon="book" href="https://github.com/safedep/vet/blob/v2/docs/output.md">
+    The report formats and the state directory, in the vet repository.
+  </Card>
+  <Card title="Command Reference" icon="terminal" href="https://github.com/safedep/vet/blob/v2/docs/cmd/README.md">
+    Every `vet report` command, with its flags and exit codes.
+  </Card>
+</CardGroup>

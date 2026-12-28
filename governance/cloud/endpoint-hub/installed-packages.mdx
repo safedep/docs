@@ -1,0 +1,153 @@
+---
+title: "See the Packages Installed on Each Machine"
+sidebarTitle: "Installed Packages"
+description: "List the package versions on each developer machine, and find the machines that have one version, with vet endpoint audit and SafeDep Cloud."
+---
+
+import InstallCli from '/snippets/install-safedep-cli.mdx';
+import InstallVet from '/snippets/install-vet.mdx';
+
+`vet endpoint audit` finds the package versions on a developer machine and sends them to SafeDep Cloud. Each endpoint page then has an **Installed packages** tab. The page of each package version lists the endpoints that reported it, with the install state of each one: **Installed** or **No longer reported**.
+
+<Note>
+  Endpoint Hub needs the SafeDep Cloud **Team** or **Enterprise** plan. See [pricing](https://safedep.io/pricing).
+</Note>
+
+## What the audit reads
+
+Each audit reads the package folders of the machine:
+
+- Global npm packages
+- Python packages of `pip --user`, pipx and uv tools
+- Go binaries, and Rust binaries built with cargo-auditable
+- User gems
+
+The audit can also read the repositories in the folders where you keep code. With `--preset inventory`, it reads their lockfiles, their manifests and their installed packages, such as `node_modules`. Without the preset, it reads no packages of the repositories. It does not read the source files.
+
+vet does not read the global packages of pnpm, yarn and bun. For the full list of folders, see [vet endpoint audit](https://github.com/safedep/vet/blob/v2/docs/cmd/endpoint-audit.md).
+
+## Set up the daily audit
+
+`safedep setup install` sets up three use cases by default: `packages` (PMG and its shims), `inventory` (vet and the daily audit job) and `mcp` (the SafeDep MCP server in each AI agent). To set up only the audit, add `--without packages,mcp`. The job runs for the current user.
+
+<Steps>
+  <Step title="Install the SafeDep CLI">
+    <InstallCli />
+  </Step>
+  <Step title="Run the setup and name your code folders">
+    ```bash
+    safedep setup install
+    ```
+
+    First, the command asks `Where do you keep your code?`. Type one or more folders, separated by commas. A leading `~` is your home folder. To skip, press Enter. Then the command signs you in, installs vet, runs the first audit and adds the daily audit job.
+
+    Without a terminal, name the folders with `--inventory-projects`. Repeat the flag for each folder:
+
+    ```bash
+    safedep setup install --yes --inventory-projects ~/code --inventory-projects ~/oss
+    ```
+  </Step>
+  <Step title="Wait for the first scan of the code folders">
+    The first audit reads only the machine, not the code folders. At the end, setup starts the daily job once. The job scans the code folders in the background. On a large machine, this takes some minutes.
+  </Step>
+</Steps>
+
+To change the code folders, run `safedep setup install --inventory-projects DIR` again. The flag replaces the folders. To stop the scan of the code folders, run `safedep setup install --inventory-projects=`.
+
+<Warning>
+  On macOS, the system asks before a background job reads `~/Desktop`, `~/Documents`, `~/Downloads` or iCloud Drive. If you block the access, the packages in these folders do not show. On Windows, each code folder must be on the drive of your home folder.
+</Warning>
+
+## Run the audit by hand
+
+To send the packages now, run this command on the machine:
+
+```bash
+vet endpoint audit --preset inventory --projects ~/code
+```
+
+Repeat `--projects` for each code folder. Without `--projects`, the audit reads only the package folders of the machine. `--preset inventory` makes no call to SafeDep for package data.
+
+<Accordion title="Install vet without the SafeDep CLI">
+  <InstallVet />
+
+  Then save your API key and tenant domain:
+
+  ```bash
+  vet auth login
+  ```
+</Accordion>
+
+## What vet sends
+
+vet sends the packages only when it has SafeDep Cloud credentials. For each package version, vet sends these fields:
+
+- The ecosystem, the name and the version.
+- The places on the machine, at most 100, with the total count. A place is the path of the manifest or the folder, its kind, the extractor that read it, the scope, and the OS account whose home directory holds it. For a lockfile, a manifest or an SBOM, a place also holds the dependency relation and the dependency group.
+- The OS account that runs the audit.
+
+To stop the sync on a machine, run `vet config set plugins.cloud-inventory.enabled false`. This also stops the sync of the AI tools of the machine.
+
+## How the install state works
+
+- SafeDep Cloud shows a version as **Installed** for 35 days after the latest audit that reported it.
+- The next audit sends a new version. vet sends a version again when its places change, and once each 23 to 30 days while the version stays on the machine.
+- vet does not report a removed version. A removed version shows as **Installed** for up to 35 days. It then shows as **No longer reported**.
+- A machine that sends no audit for 35 days shows no installed version.
+
+## See the packages of one machine
+
+<Steps>
+  <Step title="Open the endpoint">
+    Sign in to [app.safedep.io](https://app.safedep.io), select **Endpoints**, and select the machine.
+  </Step>
+  <Step title="Open the Installed packages tab">
+    Select **Installed packages**. Each row shows the package, the OS account, and when an audit first and last reported the version. The date range of the page does not apply to this tab.
+  </Step>
+  <Step title="Filter the list">
+    To find a package, type part of its name in **Package name**. To show one ecosystem, select it in **Ecosystem**.
+  </Step>
+  <Step title="Open a package version">
+    Select a row. The panel shows each place of the version on the machine.
+  </Step>
+</Steps>
+
+A CI runner or a Kubernetes workload has no **Installed packages** tab.
+
+## Find the machines that have one version
+
+<Steps>
+  <Step title="Open the package page">
+    In the panel of a package version, select **Open package page**.
+  </Step>
+  <Step title="Open the Endpoints tab">
+    Select **Endpoints**. The **Status** column shows the install state on each endpoint.
+  </Step>
+  <Step title="Show the machines that have the version now">
+    Select **Installed**. To see the machines that reported the version before, select **No longer reported**. To see all, select **All**.
+  </Step>
+</Steps>
+
+On the **Flow** tab of the package page, **Endpoints now** counts the endpoints that have the version installed. Select the count to open the **Endpoints** tab with the **Installed** filter.
+
+## Troubleshoot
+
+- **A machine shows no installed packages.** Run `vet endpoint audit --preset inventory` on the machine. Make sure that an audit ran in the last 35 days.
+- **The daily audit does not run.** Run `safedep setup status`. The issue `PER_USER_JOB_MISSING` means that the OS scheduler does not hold or does not run the job. The issue `CODE_FOLDER_MISSING` means that a code folder is gone, and the whole audit fails. Each issue shows the command that fixes it.
+- **vet does not send the packages.** Run `vet doctor`, and look at the `credentials` check. The diagnostic `inventory_sync_unavailable` in the audit report means that vet could not send. If vet cannot reach SafeDep Cloud, vet keeps the events and sends them with the next audit. If the plan of your tenant does not include endpoint inventory, SafeDep Cloud refuses the sync and vet deletes the events that wait. See [the FAQ](/governance/cloud/faq) for each cause.
+- **vet prints a warning about the tenant.** The tenant in your SafeDep cloud config is not the tenant that you signed in to. vet sends no inventory. Sign in to the tenant that the config names.
+
+<CardGroup cols={2}>
+  <Card title="Endpoint Inventory" icon="boxes-stacked" href="/governance/cloud/endpoint-hub/inventory">
+    See the AI tools, MCP servers and agent skills on each machine
+  </Card>
+  <Card title="Deploy vet with MDM" icon="server" href="/governance/vet/mdm/overview">
+    Run the audit on each machine of a fleet
+  </Card>
+  <Card title="Endpoint Hub" icon="computer" href="/governance/cloud/endpoint-hub/overview">
+    See what runs on your endpoints
+  </Card>
+  <Card title="What is an endpoint?" icon="laptop" href="/concepts/endpoint">
+    Learn how SafeDep names a machine
+  </Card>
+</CardGroup>

@@ -54,7 +54,7 @@ You may not work around these without updating `docs-ia.md` first.
 
 **One page = one sidebar slot.** To surface a page from a second tab, add an in-body `<Card>` — never a second nav entry.
 
-**vet-action / GitHub Actions split:** a page about *blocking malicious packages in CI/CD* goes in **Package Security**. A page about *scanning repos / generating SBOMs / enforcing policy in CI/CD* goes in **Visibility & Governance**. Write one page per outcome, not one combined page.
+**vet GitHub Action split:** a page about *blocking malicious packages in CI/CD* goes in **Package Security**. A page about *scanning repos / generating SBOMs / enforcing policy in CI/CD* goes in **Visibility & Governance**. Write one page per outcome, not one combined page.
 
 ## Pick the Diátaxis mode — one per page
 
@@ -101,7 +101,7 @@ See `products.md` in this skill for: per-product one-liner, source repo path, do
 - **gryph**: records the file reads, file writes and commands of an AI coding agent in a local audit log. An optional policy can block an action. The policy is off by default. Gryph is **not** a sandbox. Tab: AI Agent Security.
 - **xBom**: a standalone tool that makes an xBOM or SBOM with static code analysis. Tab: Visibility & Governance, group Bill of Materials.
 - **MCP**: the SafeDep MCP server for AI coding tools. Tab: AI Agent Security, page `ai-security/mcp-server`.
-- **vet-action**: a GitHub Action. Split its pages by use case. A page about blocking goes to Package Security. A page about scanning goes to Visibility & Governance.
+- **vet GitHub Action** (`safedep/vet`): split its pages by use case. A page about blocking goes to Package Security. A page about scanning goes to Visibility & Governance.
 - **SafeDep Cloud and Endpoint Hub**: the hosted control plane, closed source. Tab: Visibility & Governance. The public API is at [`buf.build/safedep/api`](https://buf.build/safedep/api), with the canonical schemas and the generated SDKs. Link to it. Do not repeat it (R6).
 - **Malysis**: the intelligence layer. It is **never** a product tab or a sidebar group (R4).
 

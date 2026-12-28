@@ -1,197 +1,113 @@
 ---
-title: Code Analysis
-description: "Analyze code and dependency usage patterns with Vet's code analysis features"
+title: "Code Usage Analysis"
+sidebarTitle: "Code Usage"
+description: "See which dependencies your code imports and calls, the reach of each vulnerability, and the AI and crypto that your code uses."
 ---
 
-<Warning>
-**EXPERIMENTAL**: This feature is experimental and may introduce breaking changes.
-</Warning>
+When vet scans a directory or a git repository, it also reads the source files. It records which packages the code imports, and the AI and crypto capabilities that the code calls. Use the result to fix first the vulnerabilities that your code reaches.
 
-`vet` uses the [code](https://github.com/safedep/code/) analysis framework built on [tree-sitter](https://tree-sitter.github.io/tree-sitter/) parsers. The framework supports multiple languages and source repositories (local and remote), and writes findings to a SQLite database that `vet scan` uses to enrich manifest analysis.
+vet reads Python, JavaScript, TypeScript, Java, Go, C#, Rust, PHP and Ruby. The analysis runs on your machine and sends no source code.
 
-Use it to see which dependencies your code actually uses. When you triage vulnerabilities, put the packages that the code imports first, and deprioritize the packages that are only declared.
+## Make sure that code usage is on
 
-## Build a Code Analysis Database
-
-Build a SQLite database from your source code. The database is a prerequisite for code analysis features in `vet scan`.
-
-```bash
-vet code scan --app /path/to/app \
-    --db /tmp/code.db \
-    --lang python
-```
-
-This command analyzes application code recursively in the specified directory and creates a SQLite database with the findings. Omit `--lang` to scan all supported languages.
-
-### Supported Languages
-
-The code analysis framework supports these languages through tree-sitter parsers:
-
-- Python
-- JavaScript/TypeScript
-- Java
-- Go
-- And more...
-
-## Scan with Dependency Usage Analysis
-
-Pass the database to `vet scan` via the `--code` flag. Dependency usage analysis is enabled by default when a code database is provided.
-
-```bash
-vet scan -D /path/to/code --code /tmp/code.db
-```
-
-With a code database, `vet scan` adds:
-
-1. **Manifest Analysis**: scans package manifests in the specified directory
-2. **Usage Enrichment**: enriches packages with dependency usage data from the database
-3. **Evidence-Based Results**: shows a scan summary with usage evidence and `used-in-code` tags for packages confirmed as used in code
-
-<img src="/images/vet/vet-scan-codedb.png" alt="vet scan with code analysis database" />
-
-### Usage evidence
-
-The code analysis records these types of evidence:
-
-<Tabs>
-  <Tab title="Import Statements">
-    ```python
-    # Python example
-    import requests
-    from flask import Flask
-    ```
-    These direct imports are tracked as usage evidence.
-  </Tab>
-
-  <Tab title="Function Calls">
-    ```javascript
-    // JavaScript example
-    const axios = require('axios');
-    axios.get('https://api.example.com');
-    ```
-    Actual usage of imported modules is recorded.
-  </Tab>
-
-  <Tab title="Module References">
-    ```java
-    // Java example
-    import org.apache.commons.lang3.StringUtils;
-    String result = StringUtils.capitalize(input);
-    ```
-    References to specific classes and methods are tracked.
-  </Tab>
-</Tabs>
-
-Dependencies found in your source code get the `used-in-code` tag, so you can prioritize them over packages that are only declared in a manifest.
-
-### Demo
-
-<iframe
-  width="100%"
-  height="400"
-  src="https://www.youtube.com/embed/yFUuMMAsnfI?si=hqL3SIIMjlN_kNpr"
-  title="Dependency Usage Identification Demo"
-  frameBorder="0"
-  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-  allowFullScreen
-></iframe>
-
-## Practical Example
-
-Full workflow for a Python project:
+Code usage is on by default. It needs a vet build with CGO, and each install channel of vet ships one.
 
 <Steps>
-  <Step title="Analyze Code">
-    Build the code analysis database for your Python project:
+  <Step title="Check the setting">
     ```bash
-    vet code scan --app ./src \
-        --db ./analysis/code.db \
-        --lang python
+    vet config get plugins.codeusage.enabled
     ```
   </Step>
-  
-  <Step title="Enhanced Scan">
-    Run `vet scan` with the code database:
+  <Step title="Turn it on if it is off">
     ```bash
-    vet scan -D . \
-        --code ./analysis/code.db \
-        --report-json results.json
+    vet config set plugins.codeusage.enabled true
     ```
+
+    With this explicit setting, vet also records a diagnostic when the build has no code analysis. `vet doctor` checks it too.
   </Step>
-  
-  <Step title="Review Results">
-    Check the scan results for:
-    - Dependencies actually used in code vs. declared
-    - Unused dependencies that could be removed
-    - Usage patterns and import analysis
+  <Step title="Scan the project">
+    ```bash
+    vet scan
+    ```
   </Step>
 </Steps>
 
-## Advanced Usage
+A lockfile, an SBOM, a container image or a package URL has no source code. A scan of one of these targets has no code usage.
 
-### Multi-language Projects
+## Read the reach of a vulnerability
 
-For projects with multiple languages, omit the `--lang` flag:
+Each vulnerability finding gets a reach. It says how far the code of the project reaches the vulnerable package. The table shows it in the REACH column.
+
+| Reach | Meaning |
+|---|---|
+| `called` | A call path from an entry point of the project gets to a vulnerable function. The finding shows the path. |
+| `not-called` | No call path gets to a vulnerable function, and vet can prove it. |
+| `imported` | A source file imports the package, or a package that the code imports depends on it. |
+| `unused` | No source file imports the package, and no imported package depends on it. |
+| `unknown` | vet cannot tell. The cause says why, for example `no-graph` or `budget`. |
+
+vet never shows `unknown` as safe. To see the reach, its cause and the call path of one finding, run `vet report finding show` with the finding ID.
+
+### Follow calls into Go and Rust packages
+
+The default level, `import`, stops at the imports. To also follow the calls to the vulnerable functions of Go and Rust packages, set the level to `function`:
 
 ```bash
-vet code scan --app ./src --db ./analysis/polyglot.db
+vet scan --reach function
 ```
 
-To scan only JavaScript and TypeScript, use `--lang javascript --lang typescript`.
-
-### Custom Database Locations
-
-Organize databases by project, environment or scope:
+The function level parses the code of the dependencies. vet reads it from the `vendor` directory, the Go module cache or the cargo registry, and never downloads a dependency. For a Go project, run `go mod download` before the scan. To list the entry points where the call graph search started, run `vet report root list`. To add an entry point that vet missed, use `--entrypoint`:
 
 ```bash
-# Development environment
-vet code scan --app ./src --db ./analysis/dev-code.db
-
-# Production analysis
-vet code scan --app ./dist --db ./analysis/prod-code.db
-
-# Maven or Gradle layout: production code only, without test code
-vet code scan --app src/main --db ./analysis/main-code.db
+vet scan --reach function --entrypoint cmd/app/main.go:main
 ```
 
-### Integration with CI/CD
+To turn off the reach and keep the AI and crypto capabilities, use `--reach off`.
 
-```yaml
-# GitHub Actions example
-- name: Build Code Analysis DB
-  run: vet code scan --app ./src --db ./code-analysis.db
+## Read the code usage in the JSON report
 
-- name: Enhanced Security Scan
-  run: vet scan -D . --code ./code-analysis.db --report-sarif security.sarif
+Each package record has a `usage` object. `imported` says whether the code imports the package, and `files` lists the files that import it. `test_only` marks a package that only test files import.
+
+```bash
+vet scan --report json=vet.json
+jq '.records[] | select(.kind == "package") | {purl: .package.purl, imported: .package.usage.imported}' vet.json
 ```
 
-## Limitations
+Each vulnerability finding has a `reach` object with `level`, `cause` and, for a `called` finding, the `path`.
 
-<AccordionGroup>
-  <Accordion title="Experimental Status">
-    This feature is experimental and may have breaking changes. Test before using in production.
-  </Accordion>
-  
-  <Accordion title="Performance Impact">
-    Code analysis adds processing time to scans. Weigh the accuracy benefit against the speed cost for your use case.
-  </Accordion>
-  
-  <Accordion title="Storage Requirements">
-    Code analysis databases can grow large for extensive codebases. Monitor disk usage and remove old databases periodically.
-  </Accordion>
-</AccordionGroup>
+## List the capabilities of your code
+
+A capability is an AI SDK, an agent framework, an MCP library, a crypto algorithm, a protocol or a certificate that the code uses. vet records each code site.
+
+```bash
+vet report capability list
+vet report capability list --tag ai
+vet report capability list --tag cryptography --tag weak
+```
+
+The `cyclonedx` report writes the capabilities as an xBOM and a CBOM. See [Detect Shadow AI in Code](/governance/shadow-ai-detection).
+
+## Give the analysis more time
+
+`plugins.codeusage.options.budget` bounds the time of the analysis. The default is 5 minutes. A file that the budget stops is not in the report, and a diagnostic counts these files. To give the analysis more time, set a larger budget:
+
+```bash
+vet config set plugins.codeusage.options.budget 10m
+```
+
+## Related
 
 <CardGroup cols={2}>
-  <Card title="Code Framework" icon="github" href="https://github.com/safedep/code/">
-    Learn more about the underlying code analysis framework
+  <Card title="Detect Shadow AI in Code" icon="robot" href="/governance/shadow-ai-detection">
+    List the AI SDKs and frameworks that your code calls.
   </Card>
-  <Card title="Tree-sitter" icon="tree" href="https://tree-sitter.github.io/tree-sitter/">
-    Understand the parsing technology behind code analysis
+  <Card title="Read and Compare Saved Scans" icon="clock-rotate-left" href="/governance/vet/saved-scans">
+    Show one finding with its reach and call path.
   </Card>
-  <Card title="Policy as Code" icon="file-code" href="/reference/policy-as-code">
-    Create policies that use the usage information
+  <Card title="Code Usage, AI and Crypto Inventory" icon="book" href="https://github.com/safedep/vet/blob/v2/docs/inventory.md">
+    The full description, in the vet repository.
   </Card>
-  <Card title="Vet GitHub Repository" icon="book" href="https://github.com/safedep/vet">
-    Access the main Vet documentation and examples
+  <Card title="vet scan" icon="terminal" href="https://github.com/safedep/vet/blob/v2/docs/cmd/scan.md">
+    Each reach level and cause, and the reach flags.
   </Card>
 </CardGroup>

@@ -1,168 +1,77 @@
 ---
-title: Bitbucket Pipes
+title: Scan Dependencies in Bitbucket Pipelines
 sidebarTitle: "Bitbucket Pipelines"
-description: "Native Bitbucket Cloud integration for SafeDep"
+description: "Run vet in Bitbucket Pipelines, fail the step on a gate, and show the findings as a Bitbucket Code Insights report."
 ---
 
 <Info>
-Prefer a setup with minimal manual configuration? The [Bitbucket Cloud App](/governance/integrations/bitbucket-app) is a hosted SafeDep app that scans pull requests with no pipeline to configure or run.
+  For a pull request check with no pipeline to set up, install the [Bitbucket Cloud App](/governance/integrations/bitbucket-app). SafeDep hosts it.
 </Info>
 
-SafeDep integrates with **Bitbucket Cloud** via [Bitbucket Pipes](https://bitbucket.org/product/features/pipelines/integrations), so you can add dependency scanning to any Bitbucket CI/CD pipeline.
+vet writes a Bitbucket Code Insights file. A pipeline step uploads it to the Code Insights API. Bitbucket then shows the report on the commit and on the pull request, and the findings as annotations on the files.
 
-## Prerequisites
+## Add the step
+
+<Steps>
+  <Step title="Make vet, curl and jq available to the step">
+    The step runs `vet`, `curl` and `jq`. Use an image that has all three. The vet container image, `ghcr.io/safedep/vet:v2-latest`, has vet but not `curl` or `jq`. The image runs as root, so you can add them at the start of the script:
+
+    ```bash
+    apt-get update && apt-get install -y --no-install-recommends curl jq
+    ```
+  </Step>
+
+  <Step title="Add the step to bitbucket-pipelines.yml">
+    ```yaml bitbucket-pipelines.yml
+    pipelines:
+      pull-requests:
+        '**':
+          - step:
+              name: vet
+              script:
+                - vet scan --base-ref "origin/$BITBUCKET_PR_DESTINATION_BRANCH" --fail-on high --report bitbucket=vet-bitbucket.json || status=$?
+                - export API="http://api.bitbucket.org/2.0/repositories/$BITBUCKET_REPO_FULL_NAME/commit/$BITBUCKET_COMMIT/reports/vet"
+                - jq '.report' vet-bitbucket.json | curl -sSf --proxy http://localhost:29418 -X PUT -H 'Content-Type: application/json' --data @- "$API"
+                - |
+                  jq -c '.annotations | range(0; length; 100) as $i | .[$i:$i+100]' vet-bitbucket.json |
+                  while read -r batch; do
+                    curl -sSf --proxy http://localhost:29418 -X POST -H 'Content-Type: application/json' --data "$batch" "$API/annotations"
+                  done
+                - exit "${status:-0}"
+    ```
+  </Step>
+
+  <Step title="Commit and push">
+    The next pull request pipeline runs the step.
+  </Step>
+</Steps>
+
+## How the step works
+
+1. `vet scan --base-ref` reports only the packages and the workflows that the pull request adds or modifies. `|| status=$?` keeps the exit code of the gate, so the upload runs also when the gate fails.
+2. The first `curl` command sends the `report` key of the file. The gate sets the result of the report. With no gate, the report has no result.
+3. The loop sends the `annotations` key, the list of findings, in batches. The Code Insights API takes at most 100 annotations in each request.
+4. The last line exits with the code of the gate, so a failed gate fails the step.
+
+In Pipelines, the local proxy at `localhost:29418` adds the credentials to the API requests. The step needs no token.
+
+## Set the gate
+
+- `--fail-on high` fails on each finding at that severity or above.
+- `--fail-on attacks` fails only on an attack, such as a malicious package.
+- `--policy FILE` fails on each finding that a `fail` rule of the policy matches. See [Gate a scan with a policy](/governance/vet/policy-gate).
 
 <CardGroup cols={2}>
-  <Card title="Bitbucket Account" icon="bitbucket">
-    You need a Bitbucket account with access to your project.
+  <Card title="Bitbucket Cloud App" icon="bitbucket" href="/governance/integrations/bitbucket-app">
+    Check pull requests with the hosted SafeDep app.
   </Card>
-  <Card title="Repository" icon="code">
-    You need a source code repository to integrate SafeDep in `pipelines`.
+  <Card title="Gate a Scan with a Policy" icon="file-shield" href="/governance/vet/policy-gate">
+    Write a policy and test it on a saved scan.
+  </Card>
+  <Card title="vet CI guide" icon="book" href="https://github.com/safedep/vet/blob/v2/docs/ci.md">
+    See the exit codes and the examples for each CI platform.
+  </Card>
+  <Card title="Other CI Platforms" icon="code-branch" href="/governance/integrations/overview">
+    Run vet in GitHub Actions and GitLab CI.
   </Card>
 </CardGroup>
-
-## Quick Start
-
-### 1. Enable CI on Your Project
-
-If you don't already have a `bitbucket-pipelines.yml`, create one
-
-```bash
-touch bitbucket-pipelines.yml
-```
-
-### 2. Add SafeDep in your pipeline
-
-```yaml
-image: atlassian/default-image:3
-
-pipelines:
-  default:
-    - step:
-        name: Run vet pipe
-        script:
-          - pipe: safedep/vet-pipe:v1.2.0
-```
-
-That's it. Default values are used for dependency scanning. For policy customization and [SafeDep Cloud](/governance/cloud/sync) integration, see the [Inputs](#inputs), [Policy](#policy-customization), and [Cloud Sync](#cloud-sync) sections.
-
-### On Pull Request
-
-`vet-pipe` includes a feature to scan only the packages changed within a **Pull Request**. However, this functionality relies on environment variables (such as `BITBUCKET_PR_DESTINATION_BRANCH`) that are only populated when using Bitbucket's `pull-requests` pipeline trigger.
-
-To enable changed packages scanning for **PRs** while still supporting **Push** and **Merge** events, you must configure both the `pull-requests` and `default` (or branches) triggers. The most efficient way to implement this without code redundancy is as follows:
-
-```yml
-image: atlassian/default-image:3
-
-definitions:
-  steps:
-    - step: &safedep-vet-pipe
-        name: "Execute Vet Scan Pipe"
-        script:
-          - pipe: safedep/vet-pipe:v1.2.0
-          
-pipelines:
-  branches:
-    main:
-      - step: *safedep-vet-pipe
-  pull-requests:
-    '**':
-      - step: *safedep-vet-pipe
-```
-
-## Reports
-
-`vet-pipe` supports [Bitbucket Native Code Insights Reports](https://support.atlassian.com/bitbucket-cloud/docs/code-insights/). Each **Pull Request** or **Push** gets a report, and **findings** are attached to their respective files and visible in the Bitbucket UI.
-
-![Bitbucket UI Demo Annotations](/images/bitbucket-ui-demo-annotations.png)
-
-## Inputs
-
-`vet-pipe` accepts the following variables.
-
-### Cloud Sync
-
-<Note>
-Cloud Sync needs the [SafeDep Cloud](/governance/cloud/overview) Team or Enterprise plan.
-</Note>
-
-[Cloud Sync](https://docs.safedep.io/governance/cloud/sync#cloud-sync) synchronizes scan data and policy violations with SafeDep Cloud for centralized analysis, query and reporting.
-
-Set the following variables to enable cloud sync:
-
-```yml
-image: atlassian/default-image:3
-
-pipelines:
-  default:
-    - step:
-        name: Run vet pipe
-        script:
-          - pipe: safedep/vet-pipe:v1.2.0
-            variables:
-              CLOUD: "true"
-              CLOUD_KEY: $CLOUD_KEY
-              CLOUD_TENANT: $CLOUD_TENANT
-```
-
-You can generate your `CLOUD_KEY` and `CLOUD_TENANT` values from [https://app.safedep.io](https://app.safedep.io)
-
-To create these:
-
-- Sign up or sign in at https://app.safedep.io
-- Create your **Tenant**
-- Go to **Settings**
-- Go to **API Keys**
-- Then create `API Key`
-
-### Policy Customization
-
-<Note>
-Policy customization is optional. SafeDep Pipe comes with default policies.
-</Note>
-
-[Policy as Code](https://docs.safedep.io/reference/policy-as-code#what-is-policy-as-code) treats security policies as configuration files evaluated by tools to make runtime decisions.
-
-To use your own policies, specify them with the `POLICY` variable.
-See [Policy as Code](/reference/policy-as-code) for more details.
-
-```yml
-image: alpine:latest
-
-pipelines:
-  default:
-    - step:
-        name: "Run Vet Scan"
-        script:
-          - pipe: safedep/vet-pipe:v1.2.0
-            variables:
-              POLICY: "./safedep/policy.yml"
-```
-
-<Note>
-When a policy violation occurs, the pipeline fails. To overwrite this, set `SKIP_FILTER_CI_FAIL: "true"` in **variables**, to skip **fail** when a policy violation happens.
-</Note>
-
-### Other Inputs
-
-See the [`vet-pipe` Bitbucket repo](https://bitbucket.org/safedep/vet-pipe/) for more detail about other available inputs.
-
-## Artifact
-
-Each [`vet`](https://github.com/safedep/vet) execution produces a `vet-report.json` file via the `--report-json` flag. To make this file downloadable, set the `artifacts` property in `bitbucket-pipelines.yml`:
-
-```yaml
-- step:
-    name: "Run Vet Scan"
-    script:
-      - pipe: safedep/vet-pipe:v1.2.0
-    artifacts:
-      - vet-report.json
-```
-
-This file will be available to download at **Pipelines > Select a Pipeline > Artifacts** in the Bitbucket UI.
-
-## Support
-
-Raise an issue on the [vet-pipe GitHub repo](https://github.com/safedep/vet-bitbucket-pipe/issues) or the [vet-pipe Bitbucket mirror](https://bitbucket.org/safedep/vet-pipe/).

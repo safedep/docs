@@ -13,7 +13,7 @@ When SafeDep flags a package as malicious, find the endpoints that tried to inst
 ## Prerequisites
 
 - PMG syncs to your tenant from developer machines and CI runners. See [Package Guard](/governance/cloud/endpoint-hub/package-guard).
-- Vet scans sync to your tenant. See [Cloud Sync](/governance/cloud/sync).
+- Your projects have a scan in SafeDep Cloud. To scan a project, run `safedep project scan create <project>`.
 - To run the queries from a terminal, sign in to the `safedep` CLI. See the [SafeDep Cloud Quickstart](/governance/cloud/quickstart).
 
 ## See recent blocks
@@ -56,7 +56,7 @@ To run the same query from a terminal, save it as `blocked.sql` and run `safedep
 
 In the `package_action` column, `1` is a block and `2` is an install that a user confirmed.
 
-PMG records an event when it blocks, holds back, or trusts a package, and when a user confirms the install of a flagged package. It does not record an event for each package that it allows. An install that happened before SafeDep flagged the package does not show here. To find those, check your projects.
+PMG records an event when it blocks, holds back, or trusts a package, and when a user confirms the install of a flagged package. It does not record an event for each package that it allows. An install that happened before SafeDep flagged the package does not show here. To find those, check your projects and the [installed packages](/governance/cloud/endpoint-hub/installed-packages) of your endpoints.
 
 ## Find every project that depends on the package
 
@@ -73,7 +73,7 @@ WHERE packages.ecosystem = 'ECOSYSTEM_PYPI'
   AND packages.version IN ('2.32.6')
 ```
 
-The query returns each project whose latest Vet scan has the package in its dependency tree. For the schema and more examples, see the [SQL query guide](/reference/sql-query).
+The query returns each project whose latest scan has the package in its dependency tree. For the schema and more examples, see the [SQL query guide](/reference/sql-query).
 
 ## Next steps
 

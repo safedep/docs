@@ -3,7 +3,7 @@ title: "GitHub App"
 description: "Set up the SafeDep GitHub App to scan pull requests for supply-chain risk."
 ---
 
-The [SafeDep GitHub App](https://github.com/apps/safedep) scans pull requests for supply-chain risk directly in GitHub. It is a hosted service run by SafeDep, so unlike the [GitHub Action](https://github.com/safedep/vet-action) there is nothing to configure or run yourself. It activates immediately after installation.
+The [SafeDep GitHub App](https://github.com/apps/safedep) scans pull requests for supply-chain risk directly in GitHub. It is a hosted service run by SafeDep, so unlike the [vet GitHub Action](/package-security/vet/github-actions) there is nothing to configure or run yourself. It activates immediately after installation.
 
 - Zero-configuration installation with immediate visibility of security findings
 - Protects against malicious open source packages, known vulnerabilities, and risky licenses
@@ -94,13 +94,13 @@ Supported lockfiles and ecosystems:
   - `gradle.lockfile`
 
 <CardGroup cols={2}>
-  <Card title="GitHub Code Scanning" icon="github" href="/governance/integrations/github-code-scanning">
-    Surface Vet findings in GitHub code scanning via SARIF.
+  <Card title="Policy Gate and Code Scanning" icon="github" href="/governance/integrations/github-code-scanning">
+    Run vet in GitHub Actions and upload its findings to GitHub code scanning.
   </Card>
   <Card title="Platform Integrations" icon="plug" href="/governance/integrations/overview">
-    Add Vet to other CI/CD platforms.
+    Add vet to other CI/CD platforms.
   </Card>
-  <Card title="Vet Quickstart" icon="rocket" href="/governance/vet/quickstart">
+  <Card title="vet Quickstart" icon="rocket" href="/governance/vet/quickstart">
     Scan a repository from the CLI.
   </Card>
   <Card title="Fail Pull Request Checks" icon="code-pull-request" href="/governance/cloud/policy/pull-request-checks">

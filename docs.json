@@ -99,6 +99,7 @@
             "icon": "shield-check",
             "root": "package-security/pmg/github-actions",
             "pages": [
+              "package-security/vet/github-actions",
               "package-security/pmg/github-actions-network-policy",
               "package-security/pmg/kernel-enforcement",
               "package-security/pmg/system-install",
@@ -141,18 +142,17 @@
             "root": "governance/vet/overview",
             "pages": [
               "governance/vet/quickstart",
+              "governance/vet/policy-gate",
+              "governance/vet/saved-scans",
               "governance/vet/code-analysis",
-              "governance/vet/build-your-own-queries",
-              "governance/terraform-audit",
               "governance/vet/mdm/overview"
             ]
           },
           {
             "group": "Bill of Materials",
             "icon": "list-check",
-            "root": "governance/cyclonedx-sbom",
+            "root": "governance/vet/dependency-inventory",
             "pages": [
-              "governance/vet/dependency-inventory",
               "governance/xbom/overview",
               "governance/xbom/quickstart"
             ]
@@ -174,8 +174,7 @@
               "governance/integrations/github-code-scanning",
               "governance/integrations/gitlab",
               "governance/integrations/bitbucket-app",
-              "governance/integrations/bitbucket",
-              "governance/integrations/defectdojo"
+              "governance/integrations/bitbucket"
             ]
           },
           {
@@ -190,7 +189,6 @@
                   "governance/cloud/quickstart",
                   "governance/cloud/authentication",
                   "governance/cloud/github-actions-without-api-key",
-                  "governance/cloud/sync",
                   "governance/cloud/faq"
                 ]
               },
@@ -201,6 +199,7 @@
                 "root": "governance/cloud/endpoint-hub/overview",
                 "pages": [
                   "governance/cloud/endpoint-hub/inventory",
+                  "governance/cloud/endpoint-hub/installed-packages",
                   "governance/cloud/endpoint-hub/package-guard",
                   "governance/cloud/endpoint-hub/find-malicious-package",
                   "governance/cloud/endpoint-hub/ci-package-blocks",
@@ -298,13 +297,10 @@
         "icon": "book",
         "groups": [
           {
-            "group": "vet Query & Policy",
+            "group": "vet Policy",
             "icon": "filter",
             "pages": [
-              "reference/filtering",
-              "reference/policy-as-code",
-              "reference/exceptions",
-              "reference/path-exclusion"
+              "reference/vet-policy"
             ]
           },
           {
@@ -313,13 +309,6 @@
             "pages": [
               "reference/cloud-policy-settings",
               "reference/cloud-policy-limits"
-            ]
-          },
-          {
-            "group": "Endpoint Hub",
-            "icon": "server",
-            "pages": [
-              "reference/endpoint-scan-catalog"
             ]
           },
           {
@@ -481,7 +470,7 @@
     },
     {
       "source": "/vet/guides/cyclonedx-sbom",
-      "destination": "/governance/cyclonedx-sbom"
+      "destination": "/governance/vet/dependency-inventory"
     },
     {
       "source": "/apps/overview",
@@ -505,11 +494,11 @@
     },
     {
       "source": "/vet/guides/defect-dojo-integration",
-      "destination": "/governance/integrations/defectdojo"
+      "destination": "/governance/integrations/github-code-scanning"
     },
     {
       "source": "/vet/guides/terraform-supply-chain-audit",
-      "destination": "/governance/terraform-audit"
+      "destination": "/governance/vet/quickstart"
     },
     {
       "source": "/cloud/overview",
@@ -517,7 +506,7 @@
     },
     {
       "source": "/cloud/sync",
-      "destination": "/governance/cloud/sync"
+      "destination": "/governance/cloud/endpoint-hub/installed-packages"
     },
     {
       "source": "/cloud/endpoint-hub/overview",
@@ -529,7 +518,7 @@
     },
     {
       "source": "/cloud/endpoint-hub/inventory-catalog",
-      "destination": "/reference/endpoint-scan-catalog"
+      "destination": "/governance/cloud/endpoint-hub/inventory"
     },
     {
       "source": "/cloud/endpoint-hub/package-guard",
@@ -553,23 +542,23 @@
     },
     {
       "source": "/vet/advanced/filtering",
-      "destination": "/reference/filtering"
+      "destination": "/reference/vet-policy"
     },
     {
       "source": "/vet/advanced/build-your-own-queries",
-      "destination": "/governance/vet/build-your-own-queries"
+      "destination": "/governance/vet/policy-gate"
     },
     {
       "source": "/vet/advanced/policy-as-code",
-      "destination": "/reference/policy-as-code"
+      "destination": "/reference/vet-policy"
     },
     {
       "source": "/vet/advanced/exceptions",
-      "destination": "/reference/exceptions"
+      "destination": "/reference/vet-policy"
     },
     {
       "source": "/vet/advanced/path-exclusion",
-      "destination": "/reference/path-exclusion"
+      "destination": "/reference/vet-policy"
     },
     {
       "source": "/api-reference/introduction",
@@ -601,7 +590,7 @@
     },
     {
       "source": "/governance/cloud/endpoint-hub/inventory-catalog",
-      "destination": "/reference/endpoint-scan-catalog"
+      "destination": "/governance/cloud/endpoint-hub/inventory"
     },
     {
       "source": "/faq",
@@ -609,11 +598,51 @@
     },
     {
       "source": "/reference/build-your-own-queries",
-      "destination": "/governance/vet/build-your-own-queries"
+      "destination": "/governance/vet/policy-gate"
     },
     {
       "source": "/governance/vet/ai-bom",
       "destination": "/governance/shadow-ai-detection"
+    },
+    {
+      "source": "/governance/vet/build-your-own-queries",
+      "destination": "/governance/vet/policy-gate"
+    },
+    {
+      "source": "/governance/terraform-audit",
+      "destination": "/governance/vet/quickstart"
+    },
+    {
+      "source": "/governance/cyclonedx-sbom",
+      "destination": "/governance/vet/dependency-inventory"
+    },
+    {
+      "source": "/governance/integrations/defectdojo",
+      "destination": "/governance/integrations/github-code-scanning"
+    },
+    {
+      "source": "/governance/cloud/sync",
+      "destination": "/governance/cloud/endpoint-hub/installed-packages"
+    },
+    {
+      "source": "/reference/filtering",
+      "destination": "/reference/vet-policy"
+    },
+    {
+      "source": "/reference/policy-as-code",
+      "destination": "/reference/vet-policy"
+    },
+    {
+      "source": "/reference/exceptions",
+      "destination": "/reference/vet-policy"
+    },
+    {
+      "source": "/reference/path-exclusion",
+      "destination": "/reference/vet-policy"
+    },
+    {
+      "source": "/reference/endpoint-scan-catalog",
+      "destination": "/governance/cloud/endpoint-hub/inventory"
     }
   ],
   "logo": {

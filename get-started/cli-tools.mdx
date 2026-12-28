@@ -4,6 +4,7 @@ description: "See how the safedep CLI installs and manages SafeDep tools."
 ---
 
 import InstallCli from '/snippets/install-safedep-cli.mdx';
+import InstallVet from '/snippets/install-vet.mdx';
 
 SafeDep ships several command-line tools. The `safedep` CLI is the entry point. It installs, sets up, and updates the supported tools, and it keeps one SafeDep Cloud sign-in for them. The table shows which tools the CLI supports today.
 
@@ -13,16 +14,16 @@ SafeDep ships several command-line tools. The `safedep` CLI is the entry point. 
 |---|---|---|---|
 | [**safedep**](https://github.com/safedep/cli) | Set up and update the SafeDep tools, and manage SafeDep Cloud from the terminal | Yes, for setup and SafeDep Cloud | Yes |
 | [**PMG**](/package-security/pmg/overview) | Block malicious packages at install time, on the dev machine and in CI | No | Yes |
-| [**Vet**](/governance/vet/overview) | Detect malicious and vulnerable dependencies in code and CI/CD | No (Cloud optional) | Yes |
+| [**vet**](/governance/vet/overview) | Find malicious packages, vulnerabilities and risky CI workflows in code and CI/CD | No (Cloud optional) | Yes |
 | [**Gryph**](/ai-security/gryph-overview) | Local audit trail for AI coding agents. A policy can also block, warn, or guide an agent action | No (fully local) | No |
 | [**xBom**](/governance/xbom/overview) | A standalone tool that generates a BOM of the AI, cloud and crypto components found in source code | No | No |
 
-All five tools are open source. PMG, Vet, Gryph, and xBom also work with no SafeDep account. See [pricing](https://safedep.io/pricing) for SafeDep Cloud.
+All five tools are open source. PMG, vet, Gryph, and xBom also work with no SafeDep account. See [pricing](https://safedep.io/pricing) for SafeDep Cloud.
 
 ## How they relate
 
-- **safedep** sets up your machine with one command, `safedep setup install`. It installs the supported tools for the current user, keeps them at the versions of one suite, and adds the SafeDep MCP server to your AI agents. It also brings SafeDep Cloud to the terminal: cloud policy, projects and labels, audit, [on-demand package scanning](/package-security/scan/overview), endpoint telemetry, and integrations. It does not scan repositories itself. Repository analysis stays in Vet.
-- **Vet** is the scanning engine. It analyzes dependencies and produces risk reports, queries, and SBOMs. It runs standalone, or in CI through [vet-action](https://github.com/safedep/vet-action) and the [pipeline integrations](/governance/integrations/overview). It can sync results to SafeDep Cloud.
+- **safedep** sets up your machine with one command, `safedep setup install`. It installs the supported tools for the current user, keeps them at the versions of one suite, and adds the SafeDep MCP server to your AI agents. It also brings SafeDep Cloud to the terminal: cloud policy, projects and labels, audit, [on-demand package scanning](/package-security/scan/overview), endpoint telemetry, and integrations. It does not scan repositories itself. Repository analysis stays in vet.
+- **vet** is the scanning engine. It scans a repository, a container image, an SBOM or one package, and writes reports such as SARIF and a CycloneDX SBOM. It runs standalone, or in CI through its [GitHub Action](/package-security/vet/github-actions) and the [pipeline integrations](/governance/integrations/overview). `vet endpoint audit` sends the inventory of a machine to SafeDep Cloud.
 - **PMG** and **Gryph** are single-purpose guards. PMG works at package-install time, Gryph around AI coding agents. PMG also has a [dependency cooldown](/package-security/pmg/dependency-cooldown), an opt-in [sandbox](/package-security/pmg/sandbox), and a [GitHub Action](/package-security/pmg/github-actions) for CI.
 
 ## Install with the safedep CLI
@@ -46,7 +47,6 @@ Use this path for a tool that the CLI does not support yet, or for a version tha
 <Tabs>
   <Tab title="Homebrew">
     ```bash
-    brew install safedep/tap/vet
     brew install safedep/tap/pmg
     brew install safedep/tap/gryph
     brew install safedep/tap/xbom
@@ -54,14 +54,17 @@ Use this path for a tool that the CLI does not support yet, or for a version tha
   </Tab>
   <Tab title="npm">
     ```bash
-    npm install -g @safedep/vet
     npm install -g @safedep/pmg
     npm install -g @safedep/gryph
     ```
   </Tab>
 </Tabs>
 
-For every install method and current version, see the [Vet](https://github.com/safedep/vet), [PMG](https://github.com/safedep/pmg), [Gryph](https://github.com/safedep/gryph), and [xBom](https://github.com/safedep/xbom) repositories.
+To install vet on its own:
+
+<InstallVet />
+
+For every install method and current version, see the [vet](https://github.com/safedep/vet), [PMG](https://github.com/safedep/pmg), [Gryph](https://github.com/safedep/gryph), and [xBom](https://github.com/safedep/xbom) repositories.
 
 ## Next steps
 
@@ -69,7 +72,7 @@ For every install method and current version, see the [Vet](https://github.com/s
   <Card title="Quickstart" icon="rocket" href="/get-started/quickstart">
     Protect your machine with one command.
   </Card>
-  <Card title="Vet Quickstart" icon="magnifying-glass" href="/governance/vet/quickstart">
+  <Card title="vet Quickstart" icon="magnifying-glass" href="/governance/vet/quickstart">
     Scan your first repository for supply-chain risk.
   </Card>
   <Card title="Gryph Overview" icon="robot" href="/ai-security/gryph-overview">

@@ -1,0 +1,146 @@
+---
+title: "Gate a Scan with a Policy"
+sidebarTitle: "Gate with a Policy"
+description: "Write a vet policy with CEL rules, package rules and suppressions, test it on a saved scan, and fail a build or a pull request on a match."
+---
+
+A vet policy is a YAML file of rules and suppressions. A rule is a [CEL](/concepts/cel) condition with the action `fail` or `warn`. When an unsuppressed finding matches a `fail` rule, the gate fails and vet exits 1. For each key of the file, see [vet Policy](/reference/vet-policy).
+
+## Write a starter policy
+
+<Steps>
+  <Step title="Write the file">
+    ```bash
+    vet policy init .github/vet/policy.yml
+    ```
+
+    The starter policy fails the gate on malware, on a critical vulnerability, and on a dangerous workflow trigger or a template injection. Its suppression list is empty. The vet GitHub Action reads `.github/vet/policy.yml` by default.
+  </Step>
+  <Step title="Check the file">
+    ```bash
+    vet policy validate .github/vet/policy.yml
+    ```
+
+    vet lists every problem in one error, and prints the scope of each rule: "each finding" or "each package".
+  </Step>
+</Steps>
+
+## Add a rule for findings
+
+A rule that reads `finding` runs on each finding. This rule fails on a high or critical finding of a workflow:
+
+```yaml
+rules:
+  - id: workflow-high
+    when: finding.family == "workflow" && finding.severity in ["high", "critical"]
+    action: fail
+```
+
+To find the control id or the family that a rule needs, list the controls:
+
+```bash
+vet policy control list
+```
+
+To print every field that a rule can read, run `vet policy schema get`.
+
+## Add a package rule
+
+A rule that reads `package` and not `finding` is a package rule. It runs on each package, so it can block a package that no control reports. A match makes a finding with the control id `policy`.
+
+This rule blocks an internal package that comes from a public registry:
+
+```yaml
+rules:
+  - id: internal-from-public
+    description: An internal package comes from a public registry.
+    when: >-
+      package.is("@acme/*") &&
+      (!has(package.resolved) || !package.resolved.startsWith("https://npm.acme.example/"))
+    action: fail
+    severity: high
+    help: Install @acme packages from the internal registry. Check .npmrc.
+```
+
+Compare names with `package.is()` and versions with `package.version_cmp()`, not with `==`. They apply the rules of each ecosystem.
+
+An optional field with no value is absent, and a condition that reads an absent field does not match. Test the field with `has()`. A rule that denies must also fail when the field is absent, as the rule above does.
+
+## Add a suppression
+
+A suppression hides findings from the gate. The findings stay in the report. A suppression needs a `reason`, and it can expire.
+
+```yaml
+suppressions:
+  - purl: pkg:npm/lodash@4.17.20
+    reason: The upgrade to 4.18.1 is in pull request 42.
+    expires: 2026-12-31
+```
+
+A suppression selects findings by `id`, `purl` or `control`. With two selectors, it hides only the findings that match both. A `purl` with a glob, or a `path`, must also name a `control`, so that it cannot hide an attack such as malware.
+
+## Test the policy on a saved scan
+
+vet saves each scan. Apply the policy to the last scan, with no new scan:
+
+```bash
+vet scan
+vet report show last --policy .github/vet/policy.yml
+```
+
+The exit code follows the gate. Change the policy and run `vet report show` again until the gate gives the result that you want.
+
+## Apply the policy
+
+```bash
+vet scan --policy .github/vet/policy.yml
+```
+
+`--policy` also takes a directory. vet then reads each `.yml` and `.yaml` file in it. To apply a policy on each run with no flag, set the `policy.file` config key.
+
+`--fail-on` and the policy work together. The gate fails when an unsuppressed finding is at the `--fail-on` severity or above, or when it matches a `fail` rule.
+
+## Gate a pull request
+
+With `--base-ref`, vet compares the target with a git ref, and reports only the findings of the packages and the workflows that the change adds or modifies.
+
+```bash
+vet scan --base-ref origin/main --policy .github/vet/policy.yml
+```
+
+In this mode, vet reads the policy file from the git repository at the base ref, not from the working tree. A pull request that edits the policy cannot loosen the gate of its own change. The edit applies after it merges.
+
+A package rule can read `package.change`. This rule fails when a pull request adds a version that is less than 14 days old:
+
+```yaml
+rules:
+  - id: new-dependency-age
+    description: A pull request cannot add a version that is less than 14 days old.
+    when: package.change == "ADDED" && has(package.days_since_publish) && package.days_since_publish < 14
+    action: fail
+```
+
+In a full scan, `package.change` is empty, so this rule does not match.
+
+## Read the result of the gate
+
+Each finding says "Blocked by" or "Warned by", with the rules and the `--fail-on` value. The terminal table, the markdown report and the pull request comment show it. The JSON report holds it in the `gate` object of each finding, and the result of the gate in `trailer.gate`.
+
+vet exits 1 when the gate fails. For every exit code, see [Gate](/reference/vet-policy#gate) in the vet policy reference.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="vet Policy" icon="file-code" href="/reference/vet-policy">
+    The keys, rule scopes and suppressions of a policy file.
+  </Card>
+  <Card title="Block Malicious Packages in Pull Requests" icon="github" href="/package-security/vet/github-actions">
+    Run the gate on each pull request with the vet GitHub Action.
+  </Card>
+  <Card title="Read and Compare Saved Scans" icon="clock-rotate-left" href="/governance/vet/saved-scans">
+    Show, list and compare scans with no new scan.
+  </Card>
+  <Card title="CEL" icon="code" href="/concepts/cel">
+    The expression language of a rule.
+  </Card>
+</CardGroup>

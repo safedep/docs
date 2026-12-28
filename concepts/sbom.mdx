@@ -3,28 +3,25 @@ title: SBOM
 description: "An SBOM lists the components of your software. An xBOM adds the AI SDKs, cloud APIs and cryptography that your code calls."
 ---
 
-A Software Bill of Materials (SBOM) is a complete inventory of the components your software depends on, along with security metadata such as known vulnerabilities and licenses. Vulnerability management, license compliance and regulatory requirements all start from this inventory. The two common formats are [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.dev/). Vet reads SBOMs in both formats and writes CycloneDX.
+A Software Bill of Materials (SBOM) is a complete inventory of the components your software depends on, along with security metadata such as known vulnerabilities and licenses. Vulnerability management, license compliance and regulatory requirements all start from this inventory. The two common formats are [CycloneDX](https://cyclonedx.org/) and [SPDX](https://spdx.dev/). vet reads SBOMs in both formats and writes CycloneDX.
 
 ## SBOM and xBOM
 
-- A plain **SBOM** lists the dependencies declared in your manifests and lockfiles. Vet generates a CycloneDX SBOM as part of a scan.
-- An **xBOM** goes further. Code analysis finds where your code calls AI SDKs, cloud APIs and cryptography. A manifest does not show these calls.
+- A plain **SBOM** lists the dependencies declared in your manifests and lockfiles. vet writes a CycloneDX SBOM from a scan.
+- An **xBOM** goes further. Code analysis finds where your code calls AI SDKs, cloud APIs and cryptography. A manifest does not show these calls. A **CBOM** (cryptography bill of materials) lists the cryptographic assets that the code uses.
 
-Vet makes both. `vet code scan --db code.db` analyzes the code, and `vet scan --code code.db` adds the results to the CycloneDX SBOM. [xBom](/governance/xbom/overview) is a standalone generator that writes only the code analysis results, with fewer signatures.
+vet makes both in one file. A scan of a directory reads the source code, and `vet scan --report cyclonedx=FILE` writes the packages and the AI and crypto capabilities of the code. [xBom](/governance/xbom/overview) is a standalone generator that writes only the code analysis results, with fewer signatures.
 
 ## Related
 
 <CardGroup cols={2}>
-  <Card title="CycloneDX SBOM" icon="file-lines" href="/governance/cyclonedx-sbom">
-    Generate an SBOM with Vet.
+  <Card title="Generate an SBOM" icon="file-lines" href="/governance/vet/dependency-inventory">
+    Write a CycloneDX SBOM with vet.
   </Card>
   <Card title="Detect Shadow AI in Code" icon="robot" href="/governance/shadow-ai-detection">
     Make an AI BOM with vet.
   </Card>
   <Card title="xBom" icon="list-check" href="/governance/xbom/overview">
     Make a BOM from your code with xBom.
-  </Card>
-  <Card title="Scan an SBOM" icon="boxes-stacked" href="/governance/vet/dependency-inventory">
-    Scan an SBOM that your build tool generates.
   </Card>
 </CardGroup>

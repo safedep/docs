@@ -1,0 +1,121 @@
+---
+title: "vet Policy"
+description: "The keys of a vet policy file: rules, rule scopes, actions, suppressions, the rule input, and where vet reads the policy."
+---
+
+A vet policy is a YAML file with rules and suppressions. For a how-to, see [Gate a Scan with a Policy](/governance/vet/policy-gate). The full description is [policy.md](https://github.com/safedep/vet/blob/v2/docs/policy.md) in the vet repository.
+
+## File
+
+```yaml
+version: 2
+rules:
+  - id: no-malware
+    when: finding.family == "malware"
+    action: fail
+suppressions:
+  - purl: pkg:npm/lodash@4.17.20
+    reason: The upgrade to 4.18.1 is in pull request 42.
+    expires: 2026-12-31
+```
+
+| File key | Required | Value |
+|---|---|---|
+| `version` | Yes | Always `2`. |
+| `rules` | No | The list of rules. |
+| `suppressions` | No | The list of suppressions. |
+
+## Rule keys
+
+| Key | Required | Value |
+|---|---|---|
+| `rules[].id` | Yes | A unique id. The report and the gate name the rule with it. |
+| `rules[].description` | No | What the rule is for. The title of the finding that a package rule makes. |
+| `rules[].when` | Yes | A [CEL](/concepts/cel) condition that gives a bool. |
+| `rules[].action` | Yes | `fail` or `warn`. |
+| `rules[].help` | No | What to do when the rule matches. The report shows it on each finding that the rule matches. |
+| `rules[].link` | No | An `http` or `https` URL with more guidance. |
+| `rules[].severity` | No | The severity of the finding that a package rule makes. Default: `info`. |
+
+## Actions
+
+| Action | Effect |
+|---|---|
+| `fail` | A match fails the gate. vet exits 1. |
+| `warn` | A match marks the finding. The gate does not fail. |
+
+## Rule scopes
+
+| Rule reads | Scope | Runs on |
+|---|---|---|
+| `finding` | Each finding | Each finding of the scan. |
+| `package` and not `finding` | Each package (package rule) | Each package. In pull request mode, each package that the change adds or changes. |
+| Neither | Each finding | Each finding of the scan. |
+
+A package rule match makes a finding with the control id `policy`. `--fail-on` does not apply to it, and no other rule evaluates it. `vet policy validate` prints the scope of each rule.
+
+## Rule input
+
+| Variable | Holds |
+|---|---|
+| `finding` | `id`, `control_id`, `family`, `severity`, `confidence`, `title`, `change`, `subject_kind`, `path`, `crypto` |
+| `package` | `purl`, `ecosystem`, `name`, `version`, `direct`, `dev`, `resolved`, `origin`, `change`, `licenses`, `days_since_publish`, `vulnerabilities`, `malware` and more. Absent for a finding with no package. |
+| `manifest` | `path`, `ecosystem`, `kind`, `change` |
+
+| Function | Result |
+|---|---|
+| `package.is("name")` | `true` when the name names the package, under the rule of its ecosystem. A name with `*`, `?` or `[` is a glob. |
+| `package.version_cmp("1.2.3")` | `-1`, `0` or `1` when the version is below, equal to or above `1.2.3`. No result for an ecosystem with no version order. |
+
+An optional field with no value is absent. A condition that reads an absent field does not match. Test a field with `has()`.
+
+`vet policy schema get` prints the JSON Schema of the input. `vet policy control list` prints each control id and family. See [controls.md](https://github.com/safedep/vet/blob/v2/docs/controls.md).
+
+## Suppression keys
+
+| Key | Required | Value |
+|---|---|---|
+| `suppressions[].id` | One of `id`, `purl`, `control` | A finding id, such as `f-e8b1a3df1a3b5c13`. |
+| `suppressions[].purl` | One of `id`, `purl`, `control` | A package URL. With no version, it matches each version. A name with `*`, `?` or `[` is a glob, and needs `control`. |
+| `suppressions[].control` | One of `id`, `purl`, `control` | A control id, such as `dependency-cooldown`. |
+| `suppressions[].path` | No. Needs `control`. | The file of a finding: a path, a base name or a folder. For a package, the path of its manifest. |
+| `suppressions[].reason` | Yes | Why the finding is acceptable. |
+| `suppressions[].expires` | No | A date (`2026-12-31`) or an RFC 3339 time. A date means 00:00 UTC. |
+
+A suppression with two selectors hides only the findings that match both. A suppressed finding stays in the report.
+
+## Where vet reads the policy
+
+| Source | Reads |
+|---|---|
+| `--policy FILE` | One file. |
+| `--policy DIR` | Each `.yml` and `.yaml` file of the directory. A rule id must be unique across the files. |
+| `--policy NAME` | `policies/NAME.yml` in the vet config directory, unless the current directory has a file with that name. `vet policy init NAME` writes it. |
+| `policy.file` config key | The policy of each run. |
+| `policy.fail_on` config key | The `--fail-on` value of each run. |
+
+With `--base-ref REF`, vet reads a policy file of the git repository at `REF`, not from the working tree. A policy outside the repository comes from disk. When the file does not exist at `REF`, vet applies no policy file to the change.
+
+## Gate
+
+The gate fails when an unsuppressed finding is at the `--fail-on` severity or above, or matches a `fail` rule. `--fail-on` takes `critical`, `high`, `medium`, `low`, `info` or `attacks`. With neither a policy nor `--fail-on`, a scan has no gate.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | The scan completed, and the gate passed or no gate is set. |
+| 1 | The gate failed. The report is complete. |
+| 2 | A flag, the target, the config or the policy file is not valid. No scan ran. |
+| 3 | A runtime error, such as a failed scan or report write, or `--strict` found a diagnostic. |
+| 130 | A signal stopped vet. The scan continues on the next run. |
+
+The JSON report holds the gate of each finding in its `gate` object, and the result in `trailer.gate`.
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `vet policy init [NAME]` | Writes a starter policy. |
+| `vet policy validate [FILE]` | Checks a policy file, a directory or a policy NAME. |
+| `vet policy schema get` | Prints the JSON Schema of the rule input. |
+| `vet policy control list` | Lists the controls and their default severities. |
+| `vet report show last --policy FILE` | Applies a policy to the last saved scan. |

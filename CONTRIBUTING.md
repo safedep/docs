@@ -21,13 +21,10 @@ Our documentation structure aligns with Diátaxis principles as follows:
 **Problem-oriented practical solutions**
 - `github-code-scanning.mdx` - CI/CD integration guides
 - `gitlab-dependency-scanning.mdx` - Platform-specific implementations
-- `defect-dojo-integration.mdx` - Tool integrations
-- `cyclonedx-sbom.mdx` - SBOM generation workflows
 - `dependency-inventory.mdx` - Inventory management processes
 - `code-analysis.mdx` - Analysis workflows
 - `dependency-usage-identification.mdx` - Usage analysis procedures
 - `insights-api-using-typescript.mdx` - API integration guides
-- `terraform-supply-chain-audit.mdx` - Infrastructure security audits
 
 **Characteristics:**
 - Start with a specific problem or goal
@@ -54,11 +51,6 @@ Our documentation structure aligns with Diátaxis principles as follows:
 - `api-reference/endpoint/*.mdx` - Detailed API specifications
 
 **Advanced Reference:**
-- `advanced/filtering.mdx` - CEL expression reference
-- `advanced/policy-as-code.mdx` - Policy language specification
-- `advanced/exceptions.mdx` - Exception system reference
-- `advanced/build-your-own-queries.mdx` - Query syntax reference
-- `advanced/path-exclusion.mdx` - Path pattern reference
 - `advanced/shell-completion.mdx` - CLI completion reference
 
 **Characteristics:**
@@ -77,7 +69,6 @@ Our documentation structure aligns with Diátaxis principles as follows:
 **Cloud Platform:**
 - `cloud/overview.mdx` - Platform concepts and architecture
 - `cloud/authentication.mdx` - Authentication concepts
-- `cloud/sync.mdx` - Data synchronization concepts
 - `cloud/malware-analysis.mdx` - Threat detection concepts
 
 **Supporting Materials:**

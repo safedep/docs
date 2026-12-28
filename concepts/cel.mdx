@@ -1,37 +1,50 @@
 ---
 title: CEL
-description: "Common Expression Language (CEL) is the syntax that Vet uses to filter packages, query saved scan data and write policy rules."
+description: "Common Expression Language (CEL) is the syntax of the rules in a vet policy. A rule is a CEL condition over a finding, its package and its manifest."
 ---
 
-[Common Expression Language (CEL)](https://cel.dev/) is a safe, sandboxed expression language. Vet uses it to filter scan results, to query saved scan data, and to write policy rules. A CEL expression evaluates to true or false for each package, so you describe exactly which dependencies you care about.
+[Common Expression Language (CEL)](https://cel.dev/) is a safe, sandboxed expression language. vet uses it for the rules of a policy. Each rule has a CEL condition in its `when` key. The condition gives true or false, and the rule action applies when it is true.
 
 ## Why it matters
 
-In Vet, one language covers ad-hoc filtering during a scan, repeatable queries over saved scan data, and policy as code. You learn the syntax once and use it for each job.
+A CEL condition says exactly which findings or packages a rule is about. It can combine the control, the severity, the age of a version, the registry of a package and the change in a pull request. CEL has no side effects, so a rule only reads data and cannot change the machine that runs vet.
+
+## The input of a condition
+
+A condition reads three variables:
+
+- `finding`: the control id, the family, the severity, the file and the change of one finding.
+- `package`: the name, the version, the ecosystem, the licenses, the vulnerabilities and the age of one package.
+- `manifest`: the path, the ecosystem and the kind of the file that holds the package.
+
+What a rule reads sets where it runs. A rule that reads `finding` runs on each finding. A rule that reads `package` and not `finding` runs on each package, so it can block a package that no control reports.
+
+```yaml
+rules:
+  - id: no-critical-vulnerability
+    when: finding.control_id == "vulnerability" && finding.severity == "critical"
+    action: fail
+  - id: old-lodash
+    when: package.is("lodash") && package.version_cmp("4.17.21") < 0
+    action: fail
+```
+
+vet adds two functions to CEL. `package.is()` compares names, and `package.version_cmp()` compares versions, under the rules of each ecosystem. For each field and function, see [vet Policy](/reference/vet-policy).
 
 ## CEL in other SafeDep tools
 
-This page covers CEL in Vet. [Gryph](/ai-security/gryph-overview) policy rules can also use [CEL conditions](https://github.com/safedep/gryph/blob/main/docs/security-policy.md). The cloud [policy](/concepts/policy) of a SafeDep Cloud tenant does not use CEL. It uses typed settings and [label selectors](/concepts/labels). SafeDep Cloud queries use SQL.
-
-## The input of an expression
-
-A CEL expression in Vet receives data about each package, such as its coordinates, vulnerabilities, OpenSSF Scorecard data, source projects and licenses. See [Filtering](/reference/filtering) for each variable and example expressions.
-
-Vet also has a newer policy engine, with a different input. Its rules use variables such as `pkg`, `project` and `manifest`. See the [v2 policy sample](https://github.com/safedep/vet/blob/main/samples/policy-v2.yml) in the Vet repository.
+[Gryph](/ai-security/gryph-overview) policy rules can also use [CEL conditions](https://github.com/safedep/gryph/blob/main/docs/security-policy.md). The cloud [policy](/concepts/policy) of a SafeDep Cloud tenant does not use CEL. It uses typed settings and [label selectors](/concepts/labels). SafeDep Cloud queries use SQL.
 
 ## Related
 
 <CardGroup cols={2}>
-  <Card title="Filtering" icon="filter" href="/reference/filtering">
-    See the full filter input and example expressions.
+  <Card title="vet Policy" icon="file-code" href="/reference/vet-policy">
+    Each key of a policy file, and the fields that a rule reads.
   </Card>
-  <Card title="Build Your Own Queries" icon="magnifying-glass" href="/governance/vet/build-your-own-queries">
-    Use CEL again over saved scan data.
+  <Card title="Gate a Scan with a Policy" icon="shield-check" href="/governance/vet/policy-gate">
+    Write rules and fail a build on a match.
   </Card>
   <Card title="Policy" icon="file-shield" href="/concepts/policy">
-    See how CEL rules become policy as code.
-  </Card>
-  <Card title="Policy as Code" icon="file-code" href="/reference/policy-as-code">
-    Write policy files with CEL.
+    The cloud policy and policy as code.
   </Card>
 </CardGroup>

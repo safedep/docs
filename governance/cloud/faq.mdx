@@ -1,295 +1,198 @@
 ---
 title: Cloud FAQ
 sidebarTitle: "Cloud Troubleshooting"
-description: "Frequently asked questions about SafeDep Cloud authentication and usage"
+description: "Fix common SafeDep Cloud errors of the safedep CLI, vet and the vet GitHub Action: credentials, tenant, sync, connectivity and queries."
 ---
 
-## Authentication Errors
+## Authentication errors
 
-### User Not Found
+### Tenant not found
 
-**Error Message:**
+**Error message** (it contains this text):
+
 ```
-ERRO[0001] Failed to execute whoami: rpc error: code = Unauthenticated desc = unauthenticated: Token auth failed: No user: record not found
+failed to resolve tenant
 ```
 
-**Cause:** The user account is not registered with SafeDep Cloud.
+**Cause:** The tenant domain is not a tenant domain, or it matches no tenant.
 
-**Solution:** 
+**Fix:**
+
 <Steps>
-  <Step title="Register Account">
-    Follow the [quickstart guide](/governance/cloud/quickstart) to register with SafeDep Cloud
+  <Step title="Find your tenant domain">
+    Run `safedep auth status`, or select the **Tenant ID** button on the [API keys settings page](https://app.safedep.io/settings/api-keys).
   </Step>
-  
-  <Step title="Verify Registration">
-    Ensure you've completed the full onboarding process including tenant creation
+  <Step title="Check the tenant that vet uses">
+    Run `vet auth status`. It shows the tenant and its source: `SAFEDEP_TENANT_ID` or the keychain profile.
   </Step>
-  
-  <Step title="Check Email Verification">
-    Verify your email address if required during registration
+  <Step title="Set the correct tenant">
+    Run `vet auth login` again with the correct tenant domain, or correct `SAFEDEP_TENANT_ID`.
   </Step>
 </Steps>
 
-### Tenant Not Found
+### Half credential
 
-**Error Message:**
-```
-ERRO[0001] Failed to execute query: rpc error: code = Unknown desc = failed to resolve tenant: record not found
-```
+**Issue:** vet stops with exit code 2, and the message names a missing API key or a missing tenant.
 
-**Cause:** The tenant is not properly configured in Vet, or the tenant domain is incorrect.
+**Cause:** Only one of `SAFEDEP_API_KEY` and `SAFEDEP_TENANT_ID` is set. vet needs both. In a GitHub Actions job with `id-token: write`, `SAFEDEP_TENANT_ID` alone is correct, because vet uses the [workload identity](/governance/cloud/authentication#workload-identity) of the job.
 
-**Solution:**
+**Fix:** Set both variables, or remove both and run `vet auth login`.
 
-<Tabs>
-  <Tab title="Configure Tenant">
-    ```bash
-    vet auth configure --tenant <tenant-domain>
-    ```
-  </Tab>
-  
-  <Tab title="Alternative Method">
-    ```bash
-    vet cloud login --tenant <tenant-domain>
-    ```
-  </Tab>
-  
-  <Tab title="Find Your Tenant">
-    If you've forgotten your tenant domain:
-    ```bash
-    vet cloud login
-    vet cloud whoami  # Shows your identity and accessible tenants
-    ```
-  </Tab>
-</Tabs>
+### Invalid API key
 
-## API and Connectivity Issues
+**Issue:** SafeDep Cloud refuses the API key.
 
-### Rate Limiting
+**Cause:** The key expired, or someone deleted it. The key that `safedep auth login` creates expires after 90 days.
 
-**Error Message:**
-```
-ERRO[0001] Request failed: rpc error: code = ResourceExhausted desc = rate limit exceeded
-```
+**Fix:**
 
-**Solution:**
-- Back off briefly and retry. SafeDep enforces per-second rate limits, so a short pause clears the error (see the [API reference](/reference/api-introduction#rate-limiting) for the current limits)
-- Reduce the frequency of API calls and use batch operations where possible
-- Contact support for increased rate limits if needed
-
-### Network Connectivity
-
-**Error Message:**
-```
-ERRO[0001] Failed to connect: dial tcp: lookup api.safedep.io: no such host
-```
-
-**Solution:**
-- Check internet connectivity
-- Verify DNS resolution for `api.safedep.io`
-- Check firewall settings and proxy configuration
-- Ensure HTTPS traffic on port 443 is allowed
-
-### SSL/TLS Issues
-
-**Error Message:**
-```
-ERRO[0001] Failed to connect: x509: certificate verify failed
-```
-
-**Solution:**
-- Update your system's CA certificates
-- Check system clock accuracy
-- Verify no proxy is interfering with SSL
-- Try updating Vet to the latest version
-
-## Configuration Issues
-
-### Invalid API Key
-
-**Error Message:**
-```
-ERRO[0001] Authentication failed: invalid API key
-```
-
-**Solution:**
 <Steps>
-  <Step title="Generate New Key">
-    Create a new API key in your SafeDep Cloud tenant settings
+  <Step title="Find the key that the tool uses">
+    Run `vet auth status`. It shows the last 4 characters of the API key and its source. A key in `SAFEDEP_API_KEY` takes priority over the keychain profile.
   </Step>
-  
-  <Step title="Update Configuration">
-    ```bash
-    export SAFEDEP_API_KEY=your-new-api-key
-    vet auth configure --tenant your-tenant
-    ```
+  <Step title="Get a new key">
+    Run `safedep auth login`. It creates a new key when the stored key expires in 14 days or less. To save a key that you already have, run `vet auth login`.
   </Step>
-  
-  <Step title="Verify Permissions">
-    Ensure the API key has the necessary permissions for your operations
+  <Step title="Update the CI secret">
+    If a pipeline uses the key, replace the value of its secret.
   </Step>
 </Steps>
 
-### Expired Tokens
+### Invalid credentials file
 
-**Error Message:**
-```
-ERRO[0001] Token expired: please re-authenticate
-```
+**Error code:** `credentials_user_cloud_file_invalid` or `credentials_key_file_invalid`
 
-**Solution:**
-```bash
-# Re-authenticate with device flow
-vet cloud login --tenant your-tenant
+**Cause:** vet cannot read the user cloud file (`~/.config/safedep/cloud.yml` on Linux), or the plaintext key file that `cloud.key_storage: file` selects. The error names the file.
 
-# Verify authentication
-vet cloud whoami
-```
+**Fix:**
 
-### Configuration File Issues
+- For `credentials_user_cloud_file_invalid`, set `cloud.key_storage` to `keychain` or `file`, or remove the file.
+- For `credentials_key_file_invalid`, remove the key file, then run `vet auth login`.
+- To scan while you fix the file, set `SAFEDEP_API_KEY` and `SAFEDEP_TENANT_ID`. vet then does not need the user cloud file.
 
-**Error Message:**
-```
-ERRO[0001] Failed to load config: permission denied
-```
+For the path of each file on each OS, see [where vet keeps the key](https://github.com/safedep/vet/blob/v2/docs/cmd/auth-login.md#where-vet-keeps-the-key).
 
-**Solution:**
-- Check file permissions on Vet configuration directory
-- Ensure user has write access to `~/.config/vet/`
-- Try running with appropriate permissions
-- Clear and recreate configuration if corrupted
+### Workload identity errors
 
-## Data Sync Issues
+For the errors of a GitHub Actions job with no API key, see [Troubleshoot](/governance/cloud/github-actions-without-api-key#troubleshoot).
 
-### Sync Failures
+## Endpoint sync issues
 
-**Error Message:**
-```
-WARN[0001] Failed to sync data to cloud: project not found
-```
+### `inventory_sync_unavailable` diagnostic
 
-**Solution:**
-- Verify project name and version are correctly specified
-- Check that tenant has permissions for data sync
-- Ensure API key includes sync permissions
-- Retry with proper project identification
+**Issue:** `vet endpoint audit` completes, and the report has an `inventory_sync_unavailable` diagnostic.
 
-### Sync Not Available on Your Plan
+**Cause and fix:**
 
-**Error Message** (the sync error contains this text):
-```
-FEATURE_TOOL_SYNC: not available on your plan. Upgrade the plan at https://app.safedep.io/settings/billing
-```
+| Cause | Fix |
+|---|---|
+| The plan of the tenant does not include endpoint inventory. vet deletes the events that wait to sync. | Change to the Team or Enterprise plan. See [pricing](https://safedep.io/pricing). The first audit after the change sends all package versions again. |
+| vet cannot reach SafeDep Cloud. vet keeps the events in a log in its state directory. | Restore the connection. The next audit sends the events. |
+| The endpoint ID in `SAFEDEP_ENDPOINT_ID` or `cloud.endpoint_id` has white space, a control character or more than 200 characters. | Correct the value. |
 
-**Cause:** vet scan sync needs the SafeDep Cloud Team or Enterprise plan. The tenant is on the Free plan.
+### The audit sends no inventory
 
-**Solution:**
-- Upgrade the plan at [app.safedep.io/settings/billing](https://app.safedep.io/settings/billing)
-- Or remove `--report-sync` from the command. vet scans locally with no account
+**Issue:** `vet endpoint audit` prints its report, but no data shows in SafeDep Cloud.
 
-### Missing Data
+**Fix:**
 
-**Issue:** Scanned data doesn't appear in SafeDep Cloud
-
-**Solution:**
 <Steps>
-  <Step title="Check Sync Flags">
-    Ensure `--report-sync` is included in your scan command, and that the scan completed successfully
+  <Step title="Check the credentials">
+    Run `vet auth status`. With no credentials, vet sends no inventory.
   </Step>
-  
-  <Step title="Verify Project Info">
-    ```bash
-    vet scan -D . --report-sync \
-      --report-sync-project "your-project" \
-      --report-sync-project-version "main"
-    ```
+  <Step title="Read the warnings of the audit">
+    vet prints one line when the SafeDep cloud config (`cloud.yml`) turns off the sync. The line names the file and the key, such as `cloud.enabled: false`. vet also warns when `cloud.tenant` in the file is not the tenant of your sign-in. Sign in to the tenant in the file.
   </Step>
-  
-  <Step title="Check Authentication">
-    ```bash
-    vet auth verify
-    ```
+  <Step title="Run the checks">
+    Run `vet doctor`. Fix each check that does not pass.
   </Step>
 </Steps>
 
-### Query Failures
+For the setup of the daily audit, see [Installed Packages](/governance/cloud/endpoint-hub/installed-packages).
 
-**Error Message:**
-```
-ERRO[0001] Query execution failed: syntax error
-```
+## API and connectivity issues
 
-**Solution:**
-- Verify SQL syntax is correct
-- Check table and column names in schema
-- Use `safedep query schema list` to view available tables
-- Ensure proper quoting for identifiers with special characters
+### Rate limiting
 
-## GitHub Actions Issues
+**Issue:** A tool gets a rate limit error.
 
-### Secret Configuration
+**Fix:**
 
-**Issue:** GitHub Action fails with authentication errors
+- With no credentials, vet uses the community endpoints, which have a rate limit. Sign in with an API key to use the API endpoints of your tenant.
+- Wait a short time, then try again. SafeDep sets the limits per second. See the [API reference](/reference/api-introduction#rate-limiting) for the current limits.
+- Contact support for a higher limit.
 
-**Solution:**
+### Network connectivity
+
+**Issue:** A tool cannot connect to `api.safedep.io`.
+
+**Fix:**
+
+- Run `vet doctor`. The `endpoint.insights` and `endpoint.malysis` checks show whether the SafeDep endpoints answer.
+- Check the DNS resolution of `api.safedep.io`.
+- Check that the firewall and the proxy allow HTTPS on port 443.
+
+### TLS errors
+
+**Issue:** A tool reports a certificate error.
+
+**Fix:**
+
+- Update the CA certificates of the system.
+- Check the system clock.
+- Check that no proxy changes the TLS traffic.
+
+## Query failures
+
+**Issue:** `safedep query exec` reports a syntax error, or an unknown table or column.
+
+**Fix:**
+
+- Write each column as `table.column`.
+- Run `safedep query schema list` to see the tables, and `safedep query schema show <table>` to see the columns.
+- Filter on an indexed column or a bounded time range.
+
+See the [SQL query reference](/reference/sql-query) for the query rules.
+
+## GitHub Actions issues
+
+### The vet step fails with an authentication error
+
 <Steps>
-  <Step title="Check Secrets">
-    Verify these secrets are set in your repository:
-    - `SAFEDEP_CLOUD_API_KEY`
-    - `SAFEDEP_CLOUD_TENANT_DOMAIN`
+  <Step title="Use workload identity">
+    Give the job `id-token: write` and set only `tenant-id`. The job then needs no API key. See [Connect GitHub Actions Without an API Key](/governance/cloud/github-actions-without-api-key).
   </Step>
-  
-  <Step title="Update Workflow">
+  <Step title="Or check the API key inputs">
+    Set `api-key` together with `tenant-id`. `api-key` with no `tenant-id` fails the step.
+
     ```yaml
-    - name: Run vet
-      uses: safedep/vet-action@v1
+    - uses: safedep/vet@<commit SHA> # <release tag>
       with:
-        cloud: true
-        cloud-key: ${{ secrets.SAFEDEP_CLOUD_API_KEY }}
-        cloud-tenant: ${{ secrets.SAFEDEP_CLOUD_TENANT_DOMAIN }}
+        tenant-id: ${{ vars.SAFEDEP_CLOUD_TENANT_DOMAIN }}
+        api-key: ${{ secrets.SAFEDEP_CLOUD_API_KEY }}
     ```
   </Step>
 </Steps>
 
-### Action Version Issues
+## Common debugging commands
 
-**Issue:** Action fails with "unknown parameter" errors
+```bash
+vet auth status       # the credentials that vet uses, and their source
+vet doctor            # the config, the credentials and the SafeDep endpoints
+vet auth logout       # delete the credentials of the keychain profile
+vet auth login        # save an API key and its tenant
+vet -v scan           # show all diagnostics and log lines
+safedep auth status   # the safedep CLI session
+```
 
-**Solution:**
-- Update to the latest version of vet-action
-- Check the action documentation for parameter changes
-- Verify you're using supported parameters for your action version
-
-## Performance Issues
-
-### Slow Scans
-
-**Issue:** Scans take too long to complete
-
-**Solution:**
-- Use path exclusions to skip irrelevant directories
-- Scan specific manifest files instead of entire directories
-- Adjust timeout settings for malware analysis
-- Use JSON dump workflow for repeated analysis
-
-### Memory Issues
-
-**Issue:** Vet runs out of memory during scans
-
-**Solution:**
-- Scan smaller directory trees
-- Use exclusions to skip large dependency directories
-- Increase available memory in CI/CD environments
-- Process large monorepos in batches
-
-## Getting Additional Help
+## Get more help
 
 <CardGroup cols={2}>
   <Card title="GitHub Issues" icon="github" href="https://github.com/safedep/vet/issues">
     Report bugs and request features
   </Card>
-  <Card title="Documentation" icon="book" href="/governance/cloud/quickstart">
-    Read the setup guides
+  <Card title="Authentication" icon="key" href="/governance/cloud/authentication">
+    See how each tool signs in to SafeDep Cloud
   </Card>
   <Card title="Community Support" icon="discord" href="https://discord.gg/kAGEj25dCn">
     Join our Discord community for help
@@ -298,35 +201,3 @@ ERRO[0001] Query execution failed: syntax error
     Email SafeDep support directly
   </Card>
 </CardGroup>
-
-## Common Debugging Commands
-
-### Check Authentication Status
-```bash
-vet cloud whoami
-```
-
-### Verify API Configuration
-```bash
-vet auth verify
-```
-
-### Test Cloud Connectivity
-```bash
-vet cloud ping
-```
-
-### Clear Configuration
-```bash
-rm ~/.safedep/vet-auth.yml
-```
-
-### Re-authenticate
-```bash
-vet cloud login --tenant your-tenant
-```
-
-### View Detailed Logs
-```bash
-vet --debug scan -D . --report-sync
-```

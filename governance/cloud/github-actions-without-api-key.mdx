@@ -1,7 +1,7 @@
 ---
 title: "Connect GitHub Actions Without an API Key"
 sidebarTitle: "GitHub Actions Without a Key"
-description: "Let PMG and vet in GitHub Actions sync with SafeDep Cloud through GitHub OIDC, with no SafeDep API key in your GitHub secrets."
+description: "Let PMG and vet in GitHub Actions call SafeDep Cloud through GitHub OIDC, with no SafeDep API key in your GitHub secrets."
 ---
 
 PMG and vet in GitHub Actions can call SafeDep Cloud with a short-lived credential instead of an API key. The job exchanges its GitHub OIDC ID token for the credential, so GitHub stores no SafeDep secret. The tools call this OIDC mode. For how the exchange works and what the credential can do, see [Workload identity](/governance/cloud/authentication#workload-identity).
@@ -17,7 +17,7 @@ PMG and vet in GitHub Actions can call SafeDep Cloud with a short-lived credenti
 - **Your tenant domain**, such as `your-team.your-org.safedep.io`. The `tenant-id` input of the action takes this value. `safedep auth status` shows it in the tenant field. The **Tenant ID** button on the [API keys settings page](https://app.safedep.io/settings/api-keys) also shows it.
 - **The [safedep CLI](/get-started/cli-tools)** `v0.12.0` or later, signed in with `safedep auth login`.
 - **For PMG:** the `safedep/pmg` action `v0.37.0` or later, which installs PMG `v0.37.0` or later. `safedep/pmg@v2` with the default `version: latest` meets this.
-- **For vet:** the vet v2 GitHub Action. `safedep/vet-action@v1` has no OIDC mode and needs an API key.
+- **For vet:** the vet GitHub Action, `safedep/vet`, pinned to the commit SHA of a release. To add it to a repository, see [vet in GitHub Actions](/package-security/vet/github-actions).
 
 ## Set up the tenant
 
@@ -61,7 +61,7 @@ PMG and vet in GitHub Actions can call SafeDep Cloud with a short-lived credenti
       A rule with no `--repository` covers every repository of the GitHub account. This includes the repositories that the app installation does not select. The command prints the same warning.
     </Warning>
 
-    The rule covers only the [default events](#events-that-a-rule-covers). When a repository has no project, its first run that publishes scan results creates the project. This works only when the app installation selects the repository.
+    The rule covers only the [default events](#events-that-a-rule-covers). When a repository has no project, the first tool session of the repository creates the project. This works only when the app installation selects the repository.
   </Step>
 </Steps>
 
@@ -90,7 +90,7 @@ Give the job `id-token: write`, set `tenant-id`, and remove `api-key`. Store the
 
     The action gets the credential before it starts the proxy. Its post step revokes the credential. See [What happens at the end of the job](/package-security/pmg/github-actions#what-happens-at-the-end-of-the-job). In OIDC mode, the action ignores the `endpoint-id` input and prints a warning. For the result of each failure case, see [Use GitHub OIDC instead of an API key](https://github.com/safedep/pmg/blob/main/docs/github-action.md#use-github-oidc-instead-of-an-api-key) in the PMG action documentation.
   </Tab>
-  <Tab title="vet v2">
+  <Tab title="vet">
     ```yaml
     permissions:
       contents: read
@@ -109,7 +109,7 @@ Give the job `id-token: write`, set `tenant-id`, and remove `api-key`. Store the
               tenant-id: ${{ vars.SAFEDEP_CLOUD_TENANT_DOMAIN }}
     ```
 
-    Replace `<commit SHA>` with the commit of a v2 release tag from the [vet releases](https://github.com/safedep/vet/releases) page. vet gets the credential and revokes it when the scan ends. See [SafeDep Cloud](https://github.com/safedep/vet/blob/v2/docs/github-action.md#safedep-cloud) in the vet v2 action documentation.
+    Replace `<commit SHA>` with the full commit SHA of a release from the [vet releases](https://github.com/safedep/vet/releases) page, and put the tag in the comment. `vet ci init` writes this pin for you. vet gets the credential and revokes it when the scan ends. The action gives the credential to vet only. For the result of each failure case, see [SafeDep Cloud](https://github.com/safedep/vet/blob/v2/docs/github-action.md#safedep-cloud) in the vet action documentation.
   </Tab>
 </Tabs>
 

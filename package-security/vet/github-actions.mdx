@@ -1,0 +1,151 @@
+---
+title: "Block Malicious Packages in Pull Requests"
+sidebarTitle: "vet in GitHub Actions"
+description: "Run the vet GitHub Action on each pull request. The check fails when the change adds an attack, such as a malicious package."
+---
+
+import InstallVet from '/snippets/install-vet.mdx';
+
+The vet GitHub Action scans each pull request. It checks only the packages and the workflows that the change adds or modifies. When the change adds an attack, such as a malicious package, the action fails the check. The action also posts one comment that says what the change adds. The step summary of the job holds the full report.
+
+<Note>
+  The action needs no SafeDep account and no API key. With no credentials, vet uses the community endpoints of SafeDep, which have a rate limit.
+</Note>
+
+## Add the workflow
+
+<Steps>
+  <Step title="Install vet">
+    <InstallVet />
+  </Step>
+
+  <Step title="Write the workflow">
+    In the root of the repository, run:
+
+    ```bash
+    vet ci init
+    ```
+
+    The command writes `.github/workflows/vet.yml`. It pins `safedep/vet` to the commit of the vet release that runs the command, and pins `actions/checkout` to its newest release that is older than 24 hours. It also adds a Dependabot entry that moves the pins. To see the changes first, run `vet ci init --dry-run`.
+  </Step>
+
+  <Step title="Commit the files">
+    vet commits nothing. It prints the `git` commands to run. Commit the workflow and the Dependabot file, and push them.
+  </Step>
+</Steps>
+
+To write the workflow by hand, copy this file to `.github/workflows/vet.yml`:
+
+```yaml .github/workflows/vet.yml
+name: vet
+on:
+  pull_request:
+permissions: {}
+concurrency:
+  group: vet-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  vet:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: safedep/vet@<commit SHA> # <release tag>
+```
+
+Replace `<commit SHA>` with the full commit SHA of a vet release, and `<release tag>` with its tag. Do not use a tag or a branch as the ref. A tag or a branch can move to other code. For the one exception, the GitHub Actions lockfile, see [Actions lockfile](https://github.com/safedep/vet/blob/v2/docs/controls.md#actions-lockfile).
+
+## Protect the check
+
+A pull request can edit its own workflow. Do these two steps in the settings of the repository:
+
+1. Make the `vet` job a required check in the branch ruleset.
+2. Add `.github/workflows/` to `CODEOWNERS`, so that a maintainer reviews each change to a workflow.
+
+## What fails the check
+
+By default, the action uses the attacks gate. The gate fails the check on a finding of an attack control, such as:
+
+- `malware`: a package version with a verified malware verdict from SafeDep Threat Intel.
+- `impostor-commit`: an action pinned to a commit outside its repository.
+- `suspicious-command`: a suspicious command in an agent or editor config.
+
+The [attack techniques table](https://github.com/safedep/vet/blob/v2/docs/controls.md#attack-techniques) lists each attack control. Each other finding shows in the comment and does not fail the check. This includes `suspicious-package`, a package version with an automated verdict that no verification confirms.
+
+To also fail on a severity or on a rule of your own, see [Policy gate and code scanning in GitHub Actions](/governance/integrations/github-code-scanning).
+
+In a pull request, vet reads the policy file and the config file at the base commit. A pull request cannot turn off a control for its own scan.
+
+## Read the comment
+
+vet keeps one comment on a pull request and edits it on each push. The comment shows:
+
+- A caution box for each attack, with what to do when a person or a CI run installed the package.
+- The causes that block the merge, each with its fix and a link to the docs of the control.
+- The other findings, in a collapsed section.
+- What the last push resolved and what it added.
+- The policy snippet that accepts each cause, if you decide to accept it.
+- A "Wrong result?" link to the [false positive form](https://github.com/safedep/vet/issues/new?template=false-positive.yml).
+
+vet also writes an error annotation at the line to edit, so each blocking cause shows in the **Files changed** tab.
+
+The `comment` input sets when vet posts the comment:
+
+| Value | vet posts a comment when |
+| --- | --- |
+| `auto` (default) | The change adds or upgrades a package or a workflow, or has a finding |
+| `findings` | The change has a finding |
+| `never` | vet posts no comment |
+
+vet always edits a comment that exists, so the comment shows a resolved finding.
+
+## Pull requests from forks
+
+The token of a pull request from a fork cannot write a comment.
+
+- **Public repository.** vet posts the comment through the SafeDep comment proxy. The proxy posts it as the SafeDep app, and the footer says so. vet sends the proxy the comment body, the repository, the pull request number, a tag and the token of the run. To turn off the proxy, set `comment-proxy: false`.
+- **Private repository.** vet posts no comment from a fork run. The step summary and the job log have the report.
+
+## Use your SafeDep Cloud tenant
+
+To use the API endpoints of your tenant in place of the community endpoints, set the `tenant-id` input and give the job the `id-token: write` permission. The job needs no API key. A tenant admin must first link the GitHub organization to the tenant and add a workload trust rule for the repository. For the workflow and the admin steps, see [Connect GitHub Actions without an API key](/governance/cloud/github-actions-without-api-key).
+
+GitHub gives no ID token to a pull request from a fork. The action then warns, and vet uses the community endpoints.
+
+## Keep the pin current
+
+`vet ci init` adds a `github-actions` entry with a one day cooldown to `.github/dependabot.yml`. Dependabot then moves the pins one day after each release. A repository with a Renovate config gets no entry.
+
+If you use neither Dependabot nor Renovate, move the pins yourself:
+
+```bash
+vet ci update --dry-run
+vet ci update
+```
+
+`vet ci update` edits only the `uses:` lines of `safedep/vet` and `actions/checkout`. Review the diff and commit it.
+
+The action code stays at the commit that you pin. The vet binary that the action installs follows the release channel of vet. The action installs a release only when the release is older than 24 hours, and it checks the SHA-256 sum and the build attestation of the archive.
+
+## Find malware after the merge
+
+A scheduled run finds malware that SafeDep Threat Intel learns about after a merge. A push run finds a change that no pull request shows. To add both, see [Scan pushes and a schedule](/governance/integrations/github-code-scanning#scan-pushes-and-a-schedule).
+
+<CardGroup cols={2}>
+  <Card title="Policy Gate and Code Scanning" icon="github" href="/governance/integrations/github-code-scanning">
+    Fail on a severity or a policy rule, and upload SARIF to GitHub code scanning.
+  </Card>
+  <Card title="Connect GitHub Actions Without an API Key" icon="key" href="/governance/cloud/github-actions-without-api-key">
+    Let the job use your tenant with no API key in the CI secrets.
+  </Card>
+  <Card title="PMG in GitHub Actions" icon="shield-check" href="/package-security/pmg/github-actions">
+    Block a malicious package when a job installs it.
+  </Card>
+  <Card title="vet GitHub Action reference" icon="book" href="https://github.com/safedep/vet/blob/v2/docs/github-action.md">
+    See each input, each output and how the action picks vet.
+  </Card>
+</CardGroup>

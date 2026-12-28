@@ -1,30 +1,27 @@
 ---
 title: Platform Integrations
-description: "Integrate Vet into your CI/CD and developer platforms for automated supply-chain scanning."
+description: "Scan pull requests and pipelines for supply chain risk with the SafeDep apps and with vet in your CI platform."
 ---
 
-Run SafeDep where your code already lives. Vet plugs into common CI/CD and developer platforms to scan dependencies automatically on every change.
+Run SafeDep where your code already lives. The SafeDep apps check pull requests with no pipeline to set up. vet runs in your own CI jobs.
 
 <CardGroup cols={2}>
   <Card title="GitHub App" icon="github" href="/governance/integrations/github">
     Install the SafeDep GitHub App to scan pull requests.
   </Card>
-  <Card title="GitHub Code Scanning" icon="github" href="/governance/integrations/github-code-scanning">
-    Run Vet in GitHub Actions and surface findings in code scanning.
+  <Card title="Block Malicious Packages in Pull Requests" icon="shield-halved" href="/package-security/vet/github-actions">
+    Run the vet GitHub Action on each pull request.
   </Card>
-  <Card title="GitLab" icon="gitlab" href="/governance/integrations/gitlab">
-    Scan dependencies in GitLab CI.
+  <Card title="Policy Gate and Code Scanning" icon="github" href="/governance/integrations/github-code-scanning">
+    Fail the vet GitHub Action on a policy, and upload SARIF to GitHub code scanning.
+  </Card>
+  <Card title="GitLab CI" icon="gitlab" href="/governance/integrations/gitlab">
+    Run vet in GitLab CI and show a dependency scanning report.
   </Card>
   <Card title="Bitbucket Cloud App" icon="bitbucket" href="/governance/integrations/bitbucket-app">
     Install the SafeDep app for Bitbucket Cloud to scan pull requests.
   </Card>
-  <Card title="Bitbucket Pipes" icon="bitbucket" href="/governance/integrations/bitbucket">
-    Scan with Bitbucket Pipes.
-  </Card>
-  <Card title="DefectDojo" icon="bug" href="/governance/integrations/defectdojo">
-    Send findings to DefectDojo for tracking.
-  </Card>
-  <Card title="Terraform" icon="cube" href="/governance/terraform-audit">
-    Audit Terraform providers for supply-chain risk.
+  <Card title="Bitbucket Pipelines" icon="bitbucket" href="/governance/integrations/bitbucket">
+    Run vet in Bitbucket Pipelines and show a Code Insights report.
   </Card>
 </CardGroup>

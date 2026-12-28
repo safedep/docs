@@ -1,214 +1,87 @@
 ---
-title: Scan an SBOM
-description: "Generate a CycloneDX SBOM with your build tool, then scan it with vet for malicious and vulnerable packages"
+title: "Generate an SBOM"
+description: "Write a CycloneDX SBOM or a JSON inventory of your dependencies with vet, and scan an SBOM that your build tool writes."
 ---
 
-Package managers such as Maven, Gradle, and npm have the most accurate view of library dependencies. They resolve exact versions and can generate an SBOM for `vet` to scan with higher fidelity.
+vet lists each package of a scan in its reports. Write the list as a CycloneDX SBOM for other tools, or as a JSON report for your own scripts.
 
-Vet also reads manifests and lockfiles directly, such as `package-lock.json`, `requirements.txt`, `pom.xml` and `gradle.lockfile`. Generate an SBOM when you need the dependencies that the build tool resolves.
-
-## Generate the SBOM
-
-<Warning>
-Vet reads CycloneDX 1.0 to 1.6. It cannot read a CycloneDX 1.7 SBOM. Set the build tool to write 1.6.
-</Warning>
-
-<Tabs>
-  <Tab title="Gradle">
-    Apply the [CycloneDX Gradle plugin](https://github.com/CycloneDX/cyclonedx-gradle-plugin) to the root project. Plugin 3.x needs Gradle 8.4 or later.
-
-    ```groovy
-    plugins {
-        id 'org.cyclonedx.bom' version '3.6.1'
-    }
-    ```
-
-    ```bash
-    ./gradlew cyclonedxBom
-    ```
-
-    The SBOM for the whole build is at `build/reports/cyclonedx/bom.json`. In a multi-project build, the plugin makes an SBOM for each project and combines them into this file.
-
-    To include only the runtime dependencies, for example in a production SBOM, set `includeConfigs` in the root `build.gradle`. To also include test dependencies, add `testRuntimeClasspath`.
-
-    ```groovy
-    import org.cyclonedx.gradle.CyclonedxDirectTask
-
-    allprojects {
-        tasks.named('cyclonedxDirectBom', CyclonedxDirectTask) {
-            includeConfigs = ['runtimeClasspath']
-        }
-    }
-    ```
-
-    For the other options, such as the output path and the projects to skip, see [Configure the tasks](https://github.com/CycloneDX/cyclonedx-gradle-plugin#configure-the-tasks) in the plugin README.
-  </Tab>
-
-  <Tab title="Maven">
-    Add the [CycloneDX Maven plugin](https://github.com/CycloneDX/cyclonedx-maven-plugin). Keep `schemaVersion` set to 1.6, because a later plugin version changes the default to 1.7.
-
-    ```xml
-    <plugin>
-        <groupId>org.cyclonedx</groupId>
-        <artifactId>cyclonedx-maven-plugin</artifactId>
-        <version>2.9.3</version>
-        <configuration>
-            <projectType>application</projectType>
-            <schemaVersion>1.6</schemaVersion>
-            <outputName>bom</outputName>
-            <outputFormat>json</outputFormat>
-        </configuration>
-        <executions>
-            <execution>
-                <phase>package</phase>
-                <goals>
-                    <goal>makeAggregateBom</goal>
-                </goals>
-            </execution>
-        </executions>
-    </plugin>
-    ```
-
-    ```bash
-    mvn clean package
-    ```
-
-    The SBOM is at `target/bom.json`.
-  </Tab>
-
-  <Tab title="npm">
-    Use [cyclonedx-npm](https://github.com/CycloneDX/cyclonedx-node-npm). Set the spec version to 1.6, because the tool defaults to 1.7.
-
-    ```bash
-    npm install -g @cyclonedx/cyclonedx-npm
-    cyclonedx-npm --spec-version 1.6 --output-file sbom.json
-    ```
-  </Tab>
-
-  <Tab title="Python">
-    Use [cyclonedx-python](https://github.com/CycloneDX/cyclonedx-python). Use the subcommand for your project type, such as `environment`, `requirements`, `poetry` or `pipenv`.
-
-    ```bash
-    pip install cyclonedx-bom
-    cyclonedx-py environment --pyproject pyproject.toml -o sbom.json
-    ```
-
-    Pass `--pyproject` so that the SBOM has a root component. Vet cannot read an SBOM without one.
-  </Tab>
-</Tabs>
-
-## Scan the SBOM with Vet
-
-Set `--lockfiles` to the SBOM path from the step above. Gradle writes `build/reports/cyclonedx/bom.json`, Maven writes `target/bom.json`, and npm and Python write `sbom.json`.
+## Write a CycloneDX SBOM
 
 ```bash
-vet scan --lockfiles path/to/bom.json \
-         --lockfile-as bom-cyclonedx \
-         --report-markdown=report.md
+vet scan --report cyclonedx=../bom.json
 ```
 
-Vet reads the SBOM as XML when the file name ends in `.xml`, and as JSON for any other name.
+Write the SBOM outside the project directory. vet reads the CycloneDX and SPDX files in a directory as SBOMs, so a `bom.json` in the project becomes part of the next scan.
 
-<img src="/images/vet-cyclonedx-scan-demo.png" alt="vet CycloneDX scan demonstration" />
+The SBOM uses CycloneDX 1.7. It holds:
 
-To scan an SPDX SBOM, use `--lockfile-as bom-spdx`. Vet reads SPDX JSON only.
+- One component for each package, with its package URL and its licenses.
+- The property `safedep:direct`, which is `true` for a direct dependency.
+- The scope `optional` for a development dependency, and `required` for the others.
+- The known vulnerabilities of each package.
+- The AI and crypto capabilities that the code uses, as an xBOM and a CBOM. See [Detect Shadow AI in Code](/governance/shadow-ai-detection).
+
+## Write a JSON inventory
 
 ```bash
-vet scan --lockfiles sbom.spdx.json --lockfile-as bom-spdx
+vet scan --report json=../vet.json
 ```
 
-To list the formats that `--lockfile-as` accepts, run `vet scan parsers`. To also list the experimental formats, add `--experimental`.
+The JSON report has a `header`, a list of `records` and a `trailer`. Each package is a record with `kind: package`. To list the package URLs:
 
-## CI/CD Integration
+```bash
+jq -r '.records[] | select(.kind == "package") | .package.purl' ../vet.json
+```
 
-These examples use Gradle. For another build tool, change the generate step and the SBOM path.
+A package record also has `direct`, `dev` and `manifest_ids`. Each ID names a record with `kind: manifest`, the file that holds the package. To print the JSON Schema of the report, run `vet report schema get`.
 
-<Tabs>
-  <Tab title="GitHub Actions">
-    ```yaml
-    name: SBOM Scan
-    on: [push, pull_request]
-    
-    jobs:
-      sbom-scan:
-        runs-on: ubuntu-latest
-        steps:
-          - uses: actions/checkout@v4
-          
-          - name: Set up JDK
-            uses: actions/setup-java@v4
-            with:
-              java-version: '17'
-              distribution: 'temurin'
-              
-          - name: Generate SBOM
-            run: ./gradlew cyclonedxBom
-            
-          - name: Scan SBOM with vet
-            run: |
-              docker run --rm -v "$PWD:/app" ghcr.io/safedep/vet:latest \
-                scan --lockfiles /app/build/reports/cyclonedx/bom.json \
-                --lockfile-as bom-cyclonedx
+To write both formats from one scan, repeat `--report`:
 
-          - name: Upload SBOM
-            uses: actions/upload-artifact@v4
-            with:
-              name: sbom
-              path: build/reports/cyclonedx/bom.json
-    ```
-  </Tab>
-  
-  <Tab title="GitLab CI">
-    The vet image starts `vet` as its entrypoint. Set an empty entrypoint so that GitLab can run the script. `--report-gitlab` writes a GitLab dependency scanning report.
+```bash
+vet scan --report cyclonedx=../bom.json --report json=../vet.json
+```
 
-    ```yaml
-    stages:
-      - build
-      - security
-    
-    generate-sbom:
-      stage: build
-      image: eclipse-temurin:17
-      script:
-        - ./gradlew clean build cyclonedxBom
-      artifacts:
-        paths:
-          - build/reports/cyclonedx/bom.json
-        expire_in: 1 hour
-    
-    security-scan:
-      stage: security
-      image:
-        name: ghcr.io/safedep/vet:latest
-        entrypoint: [""]
-      script:
-        - vet scan --lockfiles build/reports/cyclonedx/bom.json --lockfile-as bom-cyclonedx --report-gitlab gl-dependency-scanning-report.json
-      dependencies:
-        - generate-sbom
-      artifacts:
-        reports:
-          dependency_scanning: gl-dependency-scanning-report.json
-    ```
+To write a report again from a saved scan, with no new scan, use `vet report show --report`. See [Read and Compare Saved Scans](/governance/vet/saved-scans).
 
-    The `dependency_scanning` report needs GitLab Ultimate.
-  </Tab>
-</Tabs>
+## Include the transitive dependencies
 
-To keep a record for audits, store the SBOM with each release, for example as `release-artifacts/sbom-v${VERSION}.json`.
+vet reads the full dependency graph from a lockfile. So the inventory holds the direct and the transitive dependencies. Commit the lockfile, such as `package-lock.json`, `poetry.lock` or `Cargo.lock`, and scan the directory that holds it.
 
-## Next steps
+To also list the packages on disk, such as `node_modules` or a Python `site-packages` directory, use `--packages`:
+
+```bash
+vet scan --packages all --report cyclonedx=../bom.json
+```
+
+`declared` reads the lockfiles and the manifests, and is the default for a directory. `installed` reads the packages on disk. `all` reads both, and is the default for a container image.
+
+## Scan an SBOM from your build tool
+
+A build tool, such as Maven or Gradle, knows the exact versions that it resolves. Write an SBOM with the CycloneDX plugin of your build tool, then give the file to vet:
+
+```bash
+vet scan target/bom.json
+```
+
+vet reads CycloneDX and SPDX files. For the plugins, see the [CycloneDX tool center](https://cyclonedx.org/tool-center/).
+
+## Write a GitLab dependency scanning report
+
+The `gitlab` format writes a GitLab dependency scanning report. See [GitLab](/governance/integrations/gitlab).
+
+## Related
 
 <CardGroup cols={2}>
-  <Card title="CycloneDX Gradle Plugin" icon="gradle" href="https://github.com/CycloneDX/cyclonedx-gradle-plugin">
-    Read the Gradle plugin docs
+  <Card title="SBOM" icon="lightbulb" href="/concepts/sbom">
+    What an SBOM and an xBOM hold.
   </Card>
-  <Card title="CycloneDX Maven Plugin" icon="maven" href="https://github.com/CycloneDX/cyclonedx-maven-plugin">
-    Read the Maven plugin docs
+  <Card title="Detect Shadow AI in Code" icon="robot" href="/governance/shadow-ai-detection">
+    Read the AI inventory in the SBOM.
   </Card>
-  <Card title="SBOM Generation Guide" icon="file-export" href="/governance/cyclonedx-sbom">
-    Learn more about generating SBOMs with Vet
+  <Card title="GitLab" icon="gitlab" href="/governance/integrations/gitlab">
+    Write the inventory in GitLab CI.
   </Card>
-  <Card title="Package Manager Support" icon="package" href="https://github.com/safedep/vet/blob/main/README.md#multi-ecosystem-support">
-    See all supported package managers in Vet
+  <Card title="Output and Saved Scans" icon="book" href="https://github.com/safedep/vet/blob/v2/docs/output.md">
+    Every report format, in the vet repository.
   </Card>
 </CardGroup>
