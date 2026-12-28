@@ -39,7 +39,7 @@ The API key that `safedep auth login` creates expires after 90 days. `safedep au
 safedep auth login
 ```
 
-The command keeps a key that is valid for more than 14 days. Otherwise it creates a new key and writes it into the `safedep` MCP server entry of each AI coding agent that holds the old key. It does not change the entry of the [Threat Intel MCP server](/threat-intel/mcp-server). Put the new key in that entry yourself. Add `--rotate-api-key` to create a new key at any time. The command does not revoke the old key. To revoke it at once, delete it at [app.safedep.io/settings/api-keys](https://app.safedep.io/settings/api-keys).
+The command keeps a key that is valid for more than 14 days. Otherwise it creates a new key and writes it into the `safedep` MCP server entry of each AI coding agent that holds the old key. It does not change the entry of [SafeDep MCP for SOC Agents](/threat-intel/mcp-server). Put the new key in that entry yourself. Add `--rotate-api-key` to create a new key at any time. The command does not revoke the old key. To revoke it at once, delete it at [app.safedep.io/settings/api-keys](https://app.safedep.io/settings/api-keys).
 
 <Note>
 API-key sign-in covers data-plane commands only. [On-demand package scanning](/package-security/scan/overview) is a control-plane operation. It requires the OAuth2 device-flow session, and an API key cannot submit scans, by design. See [Scanning from CI and AI Agents](/package-security/scan/automation) for the reasoning and what this means for automation.

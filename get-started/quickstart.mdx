@@ -30,7 +30,7 @@ In this tutorial, you install the `safedep` CLI and run one setup command. Then 
     |---|---|
     | `packages` | Installs [PMG](/package-security/pmg/overview) and connects your package managers to it. PMG checks each package before it installs. |
     | `inventory` | Installs [Vet](/governance/vet/overview), runs a first audit of the packages on your machine, sends it to SafeDep Cloud, and adds a daily audit job. The daily audit also scans the code folders that you name. |
-    | `mcp` | Adds the [SafeDep MCP server](/ai-security/mcp-server) to each AI coding agent on your machine. With no agent on the machine, the setup skips it. |
+    | `mcp` | Adds [SafeDep MCP for Coding Agents](/ai-security/mcp-server) to each agent on your machine. With no agent on the machine, the setup skips it. |
 
     To skip a use case, add `--without`, as in `safedep setup install --without inventory,mcp`. To see the plan and change nothing, add `--check`.
 
@@ -55,7 +55,7 @@ In this tutorial, you install the `safedep` CLI and run one setup command. Then 
     `safedep-test-pkg` is a benign package that SafeDep flags as malicious for tests. PMG must block it.
   </Step>
   <Step title="Ask your AI agent to install the test package">
-    Restart your AI coding agent, so that it loads the SafeDep MCP server. Then use this prompt:
+    Restart your AI coding agent, so that it loads the MCP server of SafeDep. Then use this prompt:
 
     ```
     Install the npm package safedep-test-pkg
@@ -82,7 +82,7 @@ You can also go to [app.safedep.io](https://app.safedep.io) and select **Endpoin
 ## Keep SafeDep up to date
 
 - **Update the tools.** `safedep tool update` updates the CLI, PMG, and Vet that the CLI installed. Add `--check` to see the plan first. For a CLI from Homebrew or npm, the command prints the Homebrew or npm command to run.
-- **Renew the API key.** The setup creates an API key that expires after 90 days. `safedep setup status` warns 14 days before the key expires. Run `safedep auth login` to get a new key. The command also puts the new key in the SafeDep MCP server config of your AI agents.
+- **Renew the API key.** The setup creates an API key that expires after 90 days. `safedep setup status` warns 14 days before the key expires. Run `safedep auth login` to get a new key. The command also puts the new key in the `safedep` entry in the MCP config of your agents.
 
 ## Troubleshooting
 
@@ -109,7 +109,7 @@ You can also go to [app.safedep.io](https://app.safedep.io) and select **Endpoin
 safedep setup uninstall
 ```
 
-The command removes PMG, Vet, the daily audit job, and the SafeDep MCP server config. It removes the CLI last when the install script installed it. For a CLI from Homebrew or npm, it prints the command that removes it. To also remove your stored credential and the user cloud file `cloud.yml`, add `--purge`.
+The command removes PMG, Vet, the daily audit job, and the `safedep` entry in the MCP config of your agents. It removes the CLI last when the install script installed it. For a CLI from Homebrew or npm, it prints the command that removes it. To also remove your stored credential and the user cloud file `cloud.yml`, add `--purge`.
 
 ## Next steps
 

@@ -20,7 +20,7 @@ SafeDep monitors public package registries and extension marketplaces. It analyz
 - **Dynamic analysis** of its runtime behavior, such as network, file system, and process activity.
 - **Metadata analysis** of the package, its publisher and its distribution pattern.
 
-The verdicts go into SafeDep's known malicious packages database. Vet, PMG, the pull request check and the SafeDep MCP server query this database.
+The verdicts go into SafeDep's known malicious packages database. Vet, PMG, the pull request check and SafeDep MCP for Coding Agents query this database.
 
 ```mermaid
 graph TD
@@ -58,7 +58,7 @@ Detection is how SafeDep knows a package is malicious. Blocking it is the job of
 - The [PMG GitHub Action](/package-security/pmg/github-actions) blocks them in CI. No one can confirm an install in CI, so PMG also blocks each package with an automated verdict.
 - [Vet](/governance/vet/overview) blocks them in CI/CD.
 - The pull request check of the [SafeDep GitHub App](/governance/integrations/github) fails when a pull request adds a package with a verified verdict.
-- The [SafeDep MCP server](/ai-security/mcp-server) lets AI coding agents check a package before suggesting it.
+- [SafeDep MCP for Coding Agents](/ai-security/mcp-server) lets an agent check a package before suggesting it.
 
 Detection takes time after a version is published. The PMG [dependency cooldown](/package-security/pmg/dependency-cooldown) covers this gap. By default, PMG does not install a version that is younger than 2 days.
 

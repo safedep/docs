@@ -8,7 +8,7 @@ SafeDep Threat Intel is SafeDep's data on malicious open-source packages and the
 
 You can get this data in two ways:
 
-| | Threat Intel Feed | [Threat Intel MCP server](/threat-intel/mcp-server) |
+| | Threat Intel Feed | [SafeDep MCP for SOC Agents](/threat-intel/mcp-server) |
 |---|---|---|
 | **Use it to** | Keep a full copy of the reports and campaigns in your own systems, such as a SIEM | Let a SOC or incident-response agent investigate an alert or an incident |
 | **You start from** | Everything that changed since your last pull | A host, a file hash, a commit, a package version or the name of an attack |
@@ -19,7 +19,7 @@ You can get this data in two ways:
 Threat Intel is a paid add-on. It includes the feed and the MCP server. To enable it, see the [pricing page](https://safedep.io/pricing/#threat-intel).
 </Note>
 
-To check packages before a coding agent installs them, you do not need Threat Intel. Use the [SafeDep MCP server](/ai-security/mcp-server), which has a free tier.
+To check packages before a coding agent installs them, you do not need Threat Intel. Use [SafeDep MCP for Coding Agents](/ai-security/mcp-server), which has a free tier.
 
 ## What the feed serves
 
@@ -53,10 +53,10 @@ The feed is built for incremental pulls. The list endpoints re-serve a record wh
   <Card title="Schema reference" icon="table-list" href="/threat-intel/schema">
     See the JSON conventions and where the message and enum definitions live.
   </Card>
-  <Card title="Threat Intel MCP server" icon="magnifying-glass" href="/threat-intel/mcp-server">
+  <Card title="SafeDep MCP for SOC Agents" icon="magnifying-glass" href="/threat-intel/mcp-server">
     Connect a SOC or incident-response agent and investigate an alert.
   </Card>
-  <Card title="Threat Intel MCP tools" icon="list-check" href="/threat-intel/mcp-tools">
+  <Card title="MCP Tools for SOC Agents" icon="list-check" href="/threat-intel/mcp-tools">
     Look up the tools, limits, statuses and error codes of the MCP server.
   </Card>
 </CardGroup>

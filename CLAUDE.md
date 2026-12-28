@@ -15,9 +15,9 @@ The documentation is organized into **7 tabs** — solution tabs at the core, pl
 
 1. **Get Started** — "What is SafeDep?" primer, quickstarts, core concepts
 2. **Package Security** — block malicious packages at install time and in CI/CD, and scan any package, extension, or repo on demand before use (pmg, safedep CLI)
-3. **AI Agent Security**: discover, audit, and control what AI agents access and run (the SafeDep MCP server that checks packages, Gryph, vet AI discovery)
+3. **AI Agent Security**: discover, audit, and control what AI agents access and run (SafeDep MCP for Coding Agents, Gryph, vet AI discovery)
 4. **Visibility & Governance**: scan repos/SBOMs/CI/CD for risk; deploy fleet tooling; manage policy and cloud visibility (vet, xBom, SafeDep Cloud, Endpoint Hub, Endpoint Sync, Cloud Policy)
-5. **Threat Intel**: use SafeDep's malicious-package data: the feed API (reports and campaigns, ThreatIntelService) and the Threat Intel MCP server for SOC agents. Subscription-gated (`FEATURE_THREAT_INTEL_FEED`)
+5. **Threat Intel**: use SafeDep's malicious-package data: the feed API (reports and campaigns, ThreatIntelService) and SafeDep MCP for SOC Agents. Subscription-gated (`FEATURE_THREAT_INTEL_FEED`)
 6. **Reference** — exact syntax/APIs (vet query & policy, cloud policy, Endpoint Hub, API & automation)
 7. **Community & Support** — community resources, FAQ and the changelog
 
@@ -55,7 +55,7 @@ Every placement decision derives from these rules. Full rationale and page map: 
 | Connects or sets up a tool that enforces the cloud policy | That tool's outcome tab | The tool's group, with a card from Cloud Policy |
 | Is an independent capability with its own data and workflow that the policy only references (for example a catalog of approved components) | Visibility & Governance | Its own group |
 | Covers consuming the malicious-package feed (reports, campaigns, feed API) | Threat Intel | Getting Started / Use the Feed / Schema & Errors |
-| Covers investigating an alert or an incident with an agent over the Threat Intel MCP server | Threat Intel | Connect an Agent |
+| Covers investigating an alert or an incident with an agent over SafeDep MCP for SOC Agents | Threat Intel | Connect an Agent |
 | Is pure lookup (syntax, flags, API) | Reference | vet Query & Policy / Cloud Policy / Endpoint Hub / API & Automation |
 | Is community/support | Community & Support | Community / Support |
 | Records what SafeDep shipped (changelog) | Community & Support | Changelog (`changelog/<year>.mdx`: use the `writing-changelog` skill) |

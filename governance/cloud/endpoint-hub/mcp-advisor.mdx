@@ -1,15 +1,15 @@
 ---
 title: MCP Advisor
-description: "Review the packages your AI coding agents checked through the SafeDep MCP server, per endpoint in SafeDep Cloud"
+description: "Review the packages your agents checked through SafeDep MCP for Coding Agents, per endpoint in SafeDep Cloud"
 ---
 
-MCP Advisor lists the packages your AI coding agents checked through the [SafeDep MCP server](/ai-security/mcp-server) and the verdict each one got. SafeDep records an advisory each time an agent checks a package.
+MCP Advisor lists the packages your agents checked through [SafeDep MCP for Coding Agents](/ai-security/mcp-server) and the verdict each one got. SafeDep records an advisory each time an agent checks a package.
 
 ## Prerequisites
 
 - The SafeDep Cloud **Team** or **Enterprise** plan. See [pricing](https://safedep.io/pricing).
 - A SafeDep Cloud tenant. See the [Cloud quickstart](/governance/cloud/quickstart).
-- The [SafeDep MCP server](/ai-security/mcp-server), configured with the SafeDep CLI: `safedep setup install` (see the [Quickstart](/get-started/quickstart)) or `safedep setup mcp install`. The CLI adds the endpoint ID to the agent config.
+- [SafeDep MCP for Coding Agents](/ai-security/mcp-server), configured with the SafeDep CLI: `safedep setup install` (see the [Quickstart](/get-started/quickstart)) or `safedep setup mcp install`. The CLI adds the endpoint ID to the agent config.
 
 <Note>
 An endpoint shows the checks only when the agent config has the endpoint ID. If you configure the MCP server by hand, SafeDep Cloud records the checks for the tenant, not for an endpoint, and MCP Advisor does not show them.
@@ -69,7 +69,7 @@ Filter by verdict or date range, for example only Malicious results in the last 
 ## Related
 
 <CardGroup cols={2}>
-  <Card title="SafeDep MCP Server" icon="robot" href="/ai-security/mcp-server">
+  <Card title="SafeDep MCP for Coding Agents" icon="robot" href="/ai-security/mcp-server">
     Configure the MCP server that produces these advisories.
   </Card>
   <Card title="Endpoint Hub" icon="server" href="/governance/cloud/endpoint-hub/overview">

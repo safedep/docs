@@ -41,21 +41,21 @@
 
 ---
 
-## SafeDep MCP server
+## SafeDep MCP for Coding Agents
 
 - **One-liner:** A hosted Model Context Protocol (MCP) server for AI coding tools (Claude Code, Cursor, etc.). The agent calls `check_package_security` before it installs a package.
 - **What it is:** A hosted, closed-source service. Address: `https://mcp.safedep.io/model-context-protocol/threats/v1/mcp`. Every plan has it, and the Free plan has a monthly quota.
 - **Docs home:** **AI Agent Security** (`ai-security/mcp-server`). The `safedep` CLI configures it with `safedep setup mcp install`, under the name `safedep`.
 - **Where to read up-to-date facts:** the tool descriptions that the server returns for `tools/list`. `docs/cmd/setup-mcp-install.md` in `safedep/cli` for the setup flow.
-- **Not the Threat Intel MCP server:** the next card is another server, with another address and other tools.
+- **Not SafeDep MCP for SOC Agents:** the next card is another server, with another address and other tools.
 - **Distinction:** MCP = give SafeDep *to* the AI tool (the agent can ask "is this package safe?"). Gryph = *observe and record* what the AI tool does, and optionally block an action with a policy. Different products, both under AI Agent Security, never conflate them.
 
 ---
 
-## Threat Intel MCP server
+## SafeDep MCP for SOC Agents
 
 - **One-liner:** A hosted MCP server that lets a SOC or incident-response agent look up hosts, file hashes, commits, packages and campaigns in SafeDep Threat Intel.
-- **What it is:** The same host as the SafeDep MCP server, at another address: `https://mcp.safedep.io/model-context-protocol/threat-intel/v1/mcp`. Streamable HTTP only. Five read-only tools: `search_campaigns`, `lookup_indicators`, `lookup_packages`, `get_campaign`, `get_package_report`. All tenants see the tools. Only a tenant with `FEATURE_THREAT_INTEL_FEED` gets answers.
+- **What it is:** The same host as SafeDep MCP for Coding Agents, at another address: `https://mcp.safedep.io/model-context-protocol/threat-intel/v1/mcp`. Streamable HTTP only. Five read-only tools: `search_campaigns`, `lookup_indicators`, `lookup_packages`, `get_campaign`, `get_package_report`. All tenants see the tools. Only a tenant with `FEATURE_THREAT_INTEL_FEED` gets answers.
 - **Docs home:** **Threat Intel › Connect an Agent**: `threat-intel/mcp-server` (how-to) and `threat-intel/mcp-tools` (reference). `snippets/mcp-servers.mdx` holds the comparison of the two servers.
 - **Config name:** `safedep-threat-intel`. The `safedep` CLI writes, renews and removes only the entry `safedep`, so it never sets up this server.
 - **Say it right:** `no_record` is not "safe". `not_checked`, `unavailable` and an error are "SafeDep did not look". The answers never tell an agent to block something.

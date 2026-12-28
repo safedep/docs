@@ -1,10 +1,10 @@
 ---
-title: "Threat Intel MCP Tools"
+title: "MCP Tools for SOC Agents"
 sidebarTitle: "MCP Tools & Statuses"
-description: "Tools, inputs, limits, statuses and error codes of the Threat Intel MCP server for SOC and incident-response agents."
+description: "Tools, inputs, limits, statuses and error codes of SafeDep MCP for SOC Agents, the MCP server of SafeDep Threat Intel."
 ---
 
-These are the five tools of the [Threat Intel MCP server](/threat-intel/mcp-server). The tool `check_package_security` belongs to another server, the [SafeDep MCP server](/ai-security/mcp-server) for coding agents.
+These are the five tools of [SafeDep MCP for SOC Agents](/threat-intel/mcp-server). The tool `check_package_security` belongs to another server, [SafeDep MCP for Coding Agents](/ai-security/mcp-server).
 
 ## Tools
 
@@ -153,10 +153,10 @@ An error with the wrong credentials has no `code` from this table:
 | A text that starts with `unauthenticated user` or `tenant required` | The `X-Tenant-ID` header is missing, the key does not belong to that tenant, or the person who created the key is no longer in the tenant. |
 
 <CardGroup cols={2}>
-  <Card title="Threat Intel MCP Server" icon="magnifying-glass" href="/threat-intel/mcp-server">
+  <Card title="SafeDep MCP for SOC Agents" icon="magnifying-glass" href="/threat-intel/mcp-server">
     Connect your agent and run an investigation.
   </Card>
-  <Card title="SafeDep MCP Server" icon="robot" href="/ai-security/mcp-server">
+  <Card title="SafeDep MCP for Coding Agents" icon="robot" href="/ai-security/mcp-server">
     Make your coding agents check each package before they install it.
   </Card>
 </CardGroup>
