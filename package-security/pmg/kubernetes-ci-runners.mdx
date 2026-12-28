@@ -281,7 +281,7 @@ env:
 
 ### Send PMG connections through a forward proxy
 
-Use this setting when the runner Pods reach the internet only through a forward proxy, such as Squid or Tinyproxy. PMG connects directly to each destination. It does not use the proxy variables of the runner container, such as `HTTPS_PROXY`. This setting needs PMG `v0.39.0` or later.
+Use this setting when the runner Pods reach the internet only through a forward proxy. PMG connects directly to each destination. It does not use the proxy variables of the runner container, such as `HTTPS_PROXY`. This setting needs PMG `v0.39.0` or later.
 
 Set these variables on the runner container:
 
