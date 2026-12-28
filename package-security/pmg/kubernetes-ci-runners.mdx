@@ -279,6 +279,28 @@ env:
 
 `KUBE_CLUSTER_NAME` keeps the pools of two clusters apart. For the other identity variables, see [How PMG names the endpoint](/package-security/pmg/kubernetes#how-pmg-names-the-endpoint).
 
+### Send PMG connections through a forward proxy
+
+Use this setting when the runner Pods reach the internet only through a forward proxy. PMG connects directly to each destination. It does not use the proxy variables of the runner container, such as `HTTPS_PROXY`. This setting needs PMG `v0.39.0` or later.
+
+Set these variables on the runner container:
+
+```yaml
+env:
+  - name: PMG_UPSTREAM_PROXY
+    value: "http://proxy.example.com:8888"
+  # Optional. PMG connects directly to these hosts and their subdomains.
+  - name: PMG_UPSTREAM_NO_PROXY
+    value: "registry.internal.example.com"
+```
+
+PMG then sends its outgoing connections through the proxy. Only PMG uses these values. The job steps keep their own proxy variables, but they can read the URL and a password in it.
+
+- **Use the form `http://host:port`.** With another form, `pmg-entrypoint.sh` stops with an error, and the runner does not start.
+- **Name a proxy outside the runner container.** The connections of a proxy in the runner container come back to PMG, and the request loops.
+- **Allow the SafeDep hosts in the proxy**, such as `community-api.safedep.io`, and the hosts that the jobs use. If the proxy refuses a SafeDep host, PMG gets no verdict, and the default mode allows the install.
+- **If the jobs also send requests to this proxy**, add its port to the enforced ports, for example `PMG_PROXY_SERVER_ENFORCE_PORTS=80,443,8888`. Without the port, PMG does not check these requests.
+
 ### Post-quantum key exchange
 
 Some network paths drop the large first TLS message of the post-quantum key exchange, and installs hang. Set `GODEBUG` on the runner container to choose the key exchange:
