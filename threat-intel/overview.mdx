@@ -1,14 +1,25 @@
 ---
-title: "Threat Intel Feed"
+title: "Threat Intel"
 sidebarTitle: "Overview"
-description: "A feed of malicious open-source packages, served as an incremental API stream of reports and campaigns."
+description: "SafeDep data on malicious open-source packages and attacks, as an API feed to mirror or as an MCP server that your SOC agent asks."
 ---
 
-The SafeDep Threat Intel Feed is a stream of malicious open-source packages. SafeDep builds the feed from its malware analysis and serves it over an API. Each report names one malicious package and gives a verdict, its indicators, and the campaign it belongs to.
+SafeDep Threat Intel is SafeDep's data on malicious open-source packages and the attacks behind them. SafeDep builds it from its malware analysis. Each report names one malicious package and gives a verdict, its indicators, and the campaign it belongs to.
+
+You can get this data in two ways:
+
+| | Threat Intel Feed | [SafeDep MCP for SOC Agents](/threat-intel/mcp-server) |
+|---|---|---|
+| **Use it to** | Keep a full copy of the reports and campaigns in your own systems, such as a SIEM | Let a SOC or incident-response agent investigate an alert or an incident |
+| **You start from** | Everything that changed since your last pull | A host, a file hash, a commit, a package version or the name of an attack |
+| **Interface** | ConnectRPC API on `api.safedep.io` | MCP server on `mcp.safedep.io` |
+| **Start with** | [Quickstart](/threat-intel/quickstart) | [Connect your agent](/threat-intel/mcp-server#connect-your-agent) |
 
 <Note>
-The Threat Intel Feed is a paid add-on. To enable it, see the [pricing page](https://safedep.io/pricing/#threat-intel).
+Threat Intel is a paid add-on. It includes the feed and the MCP server. To enable it, see the [pricing page](https://safedep.io/pricing/#threat-intel).
 </Note>
+
+To check packages before a coding agent installs them, you do not need Threat Intel. Use [SafeDep MCP for Coding Agents](/ai-security/mcp-server), which has a free tier.
 
 ## What the feed serves
 
@@ -21,7 +32,7 @@ The Threat Intel Feed is a paid add-on. To enable it, see the [pricing page](htt
   </Card>
 </CardGroup>
 
-## How it is delivered
+## How the feed is delivered
 
 The feed is a [ConnectRPC](https://connectrpc.com) service on the SafeDep Cloud data plane at `https://api.safedep.io`. You can call it as plain JSON over HTTP, as gRPC, or as gRPC-Web. All three use one URL. Any HTTP client works, and you do not need generated code to start.
 
@@ -41,5 +52,11 @@ The feed is built for incremental pulls. The list endpoints re-serve a record wh
   </Card>
   <Card title="Schema reference" icon="table-list" href="/threat-intel/schema">
     See the JSON conventions and where the message and enum definitions live.
+  </Card>
+  <Card title="SafeDep MCP for SOC Agents" icon="magnifying-glass" href="/threat-intel/mcp-server">
+    Connect a SOC or incident-response agent and investigate an alert.
+  </Card>
+  <Card title="MCP Tools for SOC Agents" icon="list-check" href="/threat-intel/mcp-tools">
+    Look up the tools, limits, statuses and error codes of the MCP server.
   </Card>
 </CardGroup>

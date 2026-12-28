@@ -1,0 +1,16 @@
+SafeDep hosts two MCP servers on `mcp.safedep.io`. Each one has its own address, its own tools and its own instructions for the agent.
+
+| | [SafeDep MCP for Coding Agents](/ai-security/mcp-server) | [SafeDep MCP for SOC Agents](/threat-intel/mcp-server) |
+|---|---|---|
+| **Use it to** | Check a package before a coding agent installs it | Investigate an alert or an incident, and follow new attacks |
+| **Question** | Can I install this package? | What does SafeDep know about this host, file hash, commit or package version? |
+| **Address** | `https://mcp.safedep.io/model-context-protocol/threats/v1/mcp` | `https://mcp.safedep.io/model-context-protocol/threat-intel/v1/mcp` |
+| **Tools** | `check_package_security` | `search_campaigns`, `lookup_indicators`, `lookup_packages`, `get_campaign`, `get_package_report` |
+| **Effect on the agent** | It checks each package before it installs the package, and refuses a malicious one. | It gets facts and their source. No answer tells it to block something. |
+| **Plan** | All plans. The Free plan has a monthly quota. | The paid Threat Intel add-on |
+| **Setup** | `safedep setup mcp install`, or by hand | By hand |
+| **Name in the agent config** | `safedep` | `safedep-threat-intel` |
+
+An agent that does both jobs can connect to both servers. Give each server its own name. The SafeDep CLI writes the entry with the name `safedep` and replaces what is there.
+
+The menu next to the page title has **Copy MCP Server**, **Connect to Cursor** and **Connect to VS Code**. They connect a third server, `https://docs.safedep.io/mcp`, which only searches this documentation.

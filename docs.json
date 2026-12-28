@@ -276,6 +276,14 @@
             ]
           },
           {
+            "group": "Connect an Agent",
+            "icon": "robot",
+            "pages": [
+              "threat-intel/mcp-server",
+              "threat-intel/mcp-tools"
+            ]
+          },
+          {
             "group": "Integrations",
             "icon": "plug",
             "pages": [

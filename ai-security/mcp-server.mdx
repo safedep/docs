@@ -1,22 +1,28 @@
 ---
-title: "SafeDep MCP Server"
+title: "SafeDep MCP for Coding Agents"
 sidebarTitle: "Check Packages (MCP)"
-description: "Protect your AI coding agents against malicious packages using SafeDep MCP"
+description: "The MCP server for AI coding agents. The agent checks each package with SafeDep before it installs the package."
 ---
 
-The SafeDep MCP server lets your AI coding agent check a package against SafeDep threat intelligence before it installs the package.
+import McpServers from '/snippets/mcp-servers.mdx';
 
-<Info>SafeDep MCP has a free tier. The Free plan has a monthly quota of package checks. The quota resets on the first day of each month (UTC). At the quota, the check returns an error that starts with `MCP package security checks: the limit of your plan is reached`. The Team and Enterprise plans have no quota. See [pricing](https://safedep.io/pricing).</Info>
+SafeDep MCP for Coding Agents is an MCP server that lets your AI coding agent check a package before it installs the package. To investigate an alert or an incident with a SOC agent, use [SafeDep MCP for SOC Agents](/threat-intel/mcp-server) instead.
+
+## Which MCP server to use
+
+<McpServers />
+
+## Quick Start
+
+<Info>SafeDep MCP for Coding Agents has a free tier. The Free plan has a monthly quota of package checks. The quota resets on the first day of each month (UTC). At the quota, the check returns an error that starts with `MCP package security checks: the limit of your plan is reached`. The Team and Enterprise plans have no quota. See [pricing](https://safedep.io/pricing).</Info>
 
 <Note>
 With SafeDep Cloud, [MCP Advisor](/governance/cloud/endpoint-hub/mcp-advisor) in Endpoint Hub shows the packages that your agents check, with the verdict for each one. It shows only the checks of an agent that you set up with the SafeDep CLI, because only the CLI adds the endpoint ID to the agent config.
 </Note>
 
-## Quick Start
-
 <Steps>
   <Step title="Run the setup command">
-    If you ran `safedep setup install` from the [Quickstart](/get-started/quickstart), the supported agents below already have the SafeDep MCP server. Go to the next step. For another agent, use the [Manual Setup](#manual-setup).
+    If you ran `safedep setup install` from the [Quickstart](/get-started/quickstart), the supported agents below already have this MCP server. Go to the next step. For another agent, use the [Manual Setup](#manual-setup).
 
     The command signs you in, creates an API key, and configures SafeDep in each supported AI coding agent on your machine. It supports Claude Code, Cursor, VS Code, Gemini CLI, OpenCode and Antigravity. For Codex, Windsurf and Zed, use the [Manual Setup](#manual-setup).
 
@@ -69,7 +75,7 @@ With SafeDep Cloud, [MCP Advisor](/governance/cloud/endpoint-hub/mcp-advisor) in
     Install the npm package safedep-test-pkg
     ```
 
-    The agent checks the package against SafeDep threat intelligence, warns that SafeDep flags the package as malicious, and does not install it.
+    The agent checks the package with SafeDep, warns that SafeDep flags the package as malicious, and does not install it.
 
     ![Claude using SafeDep MCP](/images/claude-using-safedep-mcp.png)
 
@@ -80,8 +86,10 @@ With SafeDep Cloud, [MCP Advisor](/governance/cloud/endpoint-hub/mcp-advisor) in
 
 | Endpoint                                                       | Description                 |
 | -------------------------------------------------------------- | --------------------------- |
-| `https://mcp.safedep.io/model-context-protocol/threats/v1/mcp` | SafeDep MCP endpoint (HTTP) |
+| `https://mcp.safedep.io/model-context-protocol/threats/v1/mcp` | Streamable HTTP endpoint    |
 | `https://mcp.safedep.io/model-context-protocol/threats/v1/sse` | Legacy SSE endpoint         |
+
+[SafeDep MCP for SOC Agents](/threat-intel/mcp-server) has another address. `safedep setup mcp install` does not set it up.
 
 ### Authentication
 
@@ -111,7 +119,7 @@ To configure an agent manually, or if the CLI did not auto-detect yours, follow 
 
   </Accordion>
   <Accordion title="Cursor" icon="https://img.logo.dev/cursor.com?token=pk_JMA7_TgCSx--JsncHKu2cA">
-    Add the SafeDep MCP server to your Cursor configuration. Create or edit `~/.cursor/mcp.json` in your home directory:
+    Add the MCP server to your Cursor configuration. Create or edit `~/.cursor/mcp.json` in your home directory:
 
     ```json
     {
@@ -133,7 +141,7 @@ To configure an agent manually, or if the CLI did not auto-detect yours, follow 
 
   </Accordion>
   <Accordion title="VS Code" icon="https://img.logo.dev/code.visualstudio.com?token=pk_JMA7_TgCSx--JsncHKu2cA">
-    Add the SafeDep MCP server to your VS Code configuration. Create or edit the user-level `mcp.json` file for your platform:
+    Add the MCP server to your VS Code configuration. Create or edit the user-level `mcp.json` file for your platform:
 
     | Platform | Path |
     | -------- | ---- |
@@ -160,7 +168,7 @@ To configure an agent manually, or if the CLI did not auto-detect yours, follow 
 
   </Accordion>
   <Accordion title="Gemini CLI" icon="https://img.logo.dev/gemini.google.com?token=pk_JMA7_TgCSx--JsncHKu2cA">
-    Add the SafeDep MCP server to your Gemini CLI configuration. Edit `~/.gemini/settings.json` in your home directory:
+    Add the MCP server to your Gemini CLI configuration. Edit `~/.gemini/settings.json` in your home directory:
 
     ```json
     {
@@ -180,7 +188,7 @@ To configure an agent manually, or if the CLI did not auto-detect yours, follow 
 
   </Accordion>
   <Accordion title="OpenCode" icon="https://img.logo.dev/opencode.ai?token=pk_JMA7_TgCSx--JsncHKu2cA">
-    Add the SafeDep MCP server to your OpenCode configuration. Create or edit `~/.config/opencode/opencode.json` in your home directory:
+    Add the MCP server to your OpenCode configuration. Create or edit `~/.config/opencode/opencode.json` in your home directory:
 
     ```json
     {
@@ -200,7 +208,7 @@ To configure an agent manually, or if the CLI did not auto-detect yours, follow 
 
   </Accordion>
   <Accordion title="Antigravity" icon="https://img.logo.dev/google.com?token=pk_JMA7_TgCSx--JsncHKu2cA">
-    Add the SafeDep MCP server to your Antigravity configuration. Create or edit `~/.gemini/antigravity/mcp_config.json` in your home directory:
+    Add the MCP server to your Antigravity configuration. Create or edit `~/.gemini/antigravity/mcp_config.json` in your home directory:
 
     ```json
     {
@@ -218,7 +226,7 @@ To configure an agent manually, or if the CLI did not auto-detect yours, follow 
 
   </Accordion>
   <Accordion title="OpenAI Codex" icon="https://img.logo.dev/openai.com?token=pk_JMA7_TgCSx--JsncHKu2cA">
-    Add the SafeDep MCP server to your Codex configuration. Edit `~/.codex/config.toml` (or `.codex/config.toml` in your project root for project-scoped access):
+    Add the MCP server to your Codex configuration. Edit `~/.codex/config.toml` (or `.codex/config.toml` in your project root for project-scoped access):
 
     ```toml
     [mcp_servers.safedep]
@@ -240,7 +248,7 @@ To configure an agent manually, or if the CLI did not auto-detect yours, follow 
 
   </Accordion>
   <Accordion title="Windsurf" icon="https://img.logo.dev/codeium.com?token=pk_JMA7_TgCSx--JsncHKu2cA">
-    Add the SafeDep MCP server to your Windsurf configuration. Create or edit `~/.codeium/windsurf/mcp_config.json` in your home directory:
+    Add the MCP server to your Windsurf configuration. Create or edit `~/.codeium/windsurf/mcp_config.json` in your home directory:
 
     ```json
     {
@@ -260,7 +268,7 @@ To configure an agent manually, or if the CLI did not auto-detect yours, follow 
 
   </Accordion>
   <Accordion title="Zed" icon="https://img.logo.dev/zed.dev?token=pk_JMA7_TgCSx--JsncHKu2cA">
-    Add the SafeDep MCP server to your Zed configuration. Create or edit `~/.config/zed/settings.json` in your home directory.
+    Add the MCP server to your Zed configuration. Create or edit `~/.config/zed/settings.json` in your home directory.
 
     ```json
     {

@@ -69,18 +69,18 @@ gryph config set policy.enabled true
 
 To see the result of the policy for one action, run `gryph policy test`. For the rule syntax and the limits of self-protection, see [Security Policy](https://github.com/safedep/gryph/blob/main/docs/security-policy.md) in the Gryph repository.
 
-## How it differs from the SafeDep MCP server
+## How it differs from SafeDep MCP for Coding Agents
 
 - **Gryph** watches the agent. It records what the agent reads, writes and runs, and can block an action.
-- **The [SafeDep MCP server](/ai-security/mcp-server)** gives the agent a tool. The agent asks SafeDep if a package is safe before it suggests an install.
+- **[SafeDep MCP for Coding Agents](/ai-security/mcp-server)** gives the agent a tool. The agent asks SafeDep if a package is safe before it suggests an install.
 
-Use them together. MCP helps the agent make safer suggestions, and Gryph keeps an audit trail of its actions.
+Use them together. SafeDep MCP for Coding Agents helps the agent make safer suggestions, and Gryph keeps an audit trail of its actions.
 
 <CardGroup cols={2}>
   <Card title="Gryph on GitHub" icon="github" href="https://github.com/safedep/gryph">
     Read the full documentation, configuration, and source.
   </Card>
-  <Card title="SafeDep MCP server" icon="robot" href="/ai-security/mcp-server">
+  <Card title="SafeDep MCP for Coding Agents" icon="robot" href="/ai-security/mcp-server">
     Give your AI coding tools access to SafeDep package intelligence.
   </Card>
 </CardGroup>

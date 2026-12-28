@@ -21,7 +21,7 @@ All five tools are open source. PMG, Vet, Gryph, and xBom also work with no Safe
 
 ## How they relate
 
-- **safedep** sets up your machine with one command, `safedep setup install`. It installs the supported tools for the current user, keeps them at the versions of one suite, and adds the SafeDep MCP server to your AI agents. It also brings SafeDep Cloud to the terminal: cloud policy, projects and labels, audit, [on-demand package scanning](/package-security/scan/overview), endpoint telemetry, and integrations. It does not scan repositories itself. Repository analysis stays in Vet.
+- **safedep** sets up your machine with one command, `safedep setup install`. It installs the supported tools for the current user, keeps them at the versions of one suite, and adds [SafeDep MCP for Coding Agents](/ai-security/mcp-server). It also brings SafeDep Cloud to the terminal: cloud policy, projects and labels, audit, [on-demand package scanning](/package-security/scan/overview), endpoint telemetry, and integrations. It does not scan repositories itself. Repository analysis stays in Vet.
 - **Vet** is the scanning engine. It analyzes dependencies and produces risk reports, queries, and SBOMs. It runs standalone, or in CI through [vet-action](https://github.com/safedep/vet-action) and the [pipeline integrations](/governance/integrations/overview). It can sync results to SafeDep Cloud.
 - **PMG** and **Gryph** are single-purpose guards. PMG works at package-install time, Gryph around AI coding agents. PMG also has a [dependency cooldown](/package-security/pmg/dependency-cooldown), an opt-in [sandbox](/package-security/pmg/sandbox), and a [GitHub Action](/package-security/pmg/github-actions) for CI.
 
@@ -31,7 +31,7 @@ This is the recommended path. Install the CLI:
 
 <InstallCli />
 
-Then set up the supported tools and the SafeDep MCP server with one command. See the [Quickstart](/get-started/quickstart).
+Then set up the supported tools and SafeDep MCP for Coding Agents with one command. See the [Quickstart](/get-started/quickstart).
 
 ```bash
 safedep setup install
