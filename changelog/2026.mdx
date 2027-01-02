@@ -7,6 +7,43 @@ rss: true
 
 SafeDep is open core. The open source tools [PMG](/package-security/pmg/overview), [vet](/governance/vet/overview) and [Gryph](/ai-security/gryph-overview) are the core. [SafeDep Cloud](/governance/cloud/overview) is the intelligence layer that makes them work: it gives the tools real-time threat intelligence about [malicious packages](/concepts/malicious-package), and it runs them across a team. Each entry covers half a month and lists the open source releases first. A release heading links to its full release notes.
 
+<Update label="2026-12-31" description="December 16 to 31, 2026" tags={["Open Source", "SafeDep Cloud", "vet", "Endpoint Hub", "Threat Intel", "Web app", "SafeDep CLI"]}>
+
+{/* sources: pmg@v0.38.0 vet@v2.0.0-alpha.20261229132118 cli@v0.16.0 control-tower@2558bd9 app.safedep.io@766c134 malysis@cd1ee60 */}
+
+## Open Source
+
+### vet v2 alphas of December [17](https://github.com/safedep/vet/releases/tag/v2.0.0-alpha.20261217062514) and [29](https://github.com/safedep/vet/releases/tag/v2.0.0-alpha.20261229132118)
+
+- **New:** `vet endpoint audit` lists the installed packages of the machine. `vet endpoint audit --preset inventory` runs only the inventory.
+- **Improved:** The scan report records the git checkout and the CI run. vet reads the runs of GitLab CI, Jenkins, Azure Pipelines and Buildkite.
+- **Fixed:** A non-registry finding no longer shows the token in the URL of a private repository, in any report or pull request comment. If an earlier report showed a token, rotate the token.
+
+## SafeDep Cloud
+
+### Endpoint Hub
+
+- **New:** A developer machine has an Installed packages tab, from its last `vet endpoint audit`. A component page shows whether each endpoint still has the version. Needs the vet v2 alpha of December 17 or later. See [Endpoint Inventory](/governance/cloud/endpoint-hub/inventory).
+- **New:** A developer machine has an MCP advisor tab. It shows the packages that the coding agents of the machine asked SafeDep MCP about, with the verdict. See [MCP Advisor](/governance/cloud/endpoint-hub/mcp-advisor).
+
+### Threat Intel
+
+- **New:** SafeDep MCP for SOC Agents. An agent searches campaigns, looks up indicators and package versions, and reads package reports. Needs the Threat Intel Feed add-on. See [SafeDep MCP for SOC Agents](/threat-intel/mcp-server).
+- **New:** Filter package reports by package name and version.
+- **New:** A malicious package links to its campaigns.
+
+### Web app
+
+- **New:** vet sends the report of a scan to SafeDep Cloud with `vet scan --report cloud`, or with `cloud: true` in the vet GitHub Action. Needs the vet v2 alpha of December 29 or later and the Team or Enterprise plan. See [SafeDep Cloud](https://github.com/safedep/vet/blob/v2/docs/github-action.md#safedep-cloud) in the vet GitHub Action documentation.
+- **Improved:** A shared link to a package report shows a preview image with the verdict.
+
+### SafeDep CLI [v0.15.0](https://github.com/safedep/cli/releases/tag/v0.15.0), [v0.16.0](https://github.com/safedep/cli/releases/tag/v0.16.0)
+
+- **New:** `safedep setup install` asks where you keep your code, or takes `--inventory-projects`. The daily audit then sends the packages of the repositories in those folders to SafeDep Cloud. See [setup install](https://github.com/safedep/cli/blob/main/docs/cmd/setup-install.md#code-folders).
+- **Improved:** `safedep setup status` shows when the API key expires.
+
+</Update>
+
 <Update label="2026-12-15" description="December 1 to 15, 2026" tags={["Open Source", "SafeDep Cloud", "PMG", "vet", "Cloud Policy", "Access", "Endpoint Hub", "Threat Intel", "Web app", "SafeDep CLI"]}>
 
 {/* sources: pmg@v0.38.0 vet@v2.0.0-alpha.20261212040508 cli@v0.14.2 control-tower@e605582 app.safedep.io@1249b78 malysis@512ae50 */}
