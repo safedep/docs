@@ -26,8 +26,10 @@ to="${until}T23:59:59Z"
 # SafeDep Cloud: a pull request merged into the default branch is shipped.
 cloud_repos=(control-tower app.safedep.io malysis)
 
-# Released tools: a published release is shipped. The script dates a release by created_at,
-# because a re-publish of an old release sets a new published_at.
+# Released tools: a published release is shipped. A release is dated by the upload of its first
+# asset, or by published_at when it has no asset. A re-publish of an old release sets a new
+# published_at but keeps the asset dates. GitHub sets created_at to the date of the release
+# commit, so it orders the releases but cannot date them.
 # Format: repo:channel. Channel "stable" takes releases that are not
 # pre-releases. Channel "v2-alpha" takes the vet v2 alpha pre-releases.
 released_repos=(cli:stable vet:v2-alpha pmg:stable gryph:stable)
@@ -61,13 +63,13 @@ for entry in "${released_repos[@]}"; do
     *) echo "unknown channel ${channel}" >&2; exit 2 ;;
   esac
 
-  # Oldest first, so each release compares with the one before it.
+  # Drafts are not shipped. Oldest commit first, so each release compares with the one before it.
   releases="$(gh api --paginate "repos/${owner}/${repo}/releases?per_page=100" \
-    --jq '.[] | {tagName: .tag_name, createdAt: .created_at, isPrerelease: .prerelease}' |
-    jq -s "${filter} | sort_by(.createdAt)")"
+    --jq '.[] | {tagName: .tag_name, createdAt: .created_at, shippedAt: (([.assets[].created_at] | min) // .published_at), isPrerelease: .prerelease, isDraft: .draft}' |
+    jq -s "map(select(.isDraft | not)) | ${filter} | sort_by(.createdAt)")"
 
   in_period="$(jq -r --arg from "${from}" --arg to "${to}" \
-    '.[] | select(.createdAt >= $from and .createdAt <= $to) | .tagName' <<<"${releases}")"
+    '.[] | select(.shippedAt != null and .shippedAt >= $from and .shippedAt <= $to) | .tagName' <<<"${releases}")"
 
   if [[ -z "${in_period}" ]]; then
     echo "- no release in the period"
@@ -77,7 +79,7 @@ for entry in "${released_repos[@]}"; do
   while read -r tag; do
     prev="$(jq -r --arg tag "${tag}" \
       '(map(.tagName) | index($tag)) as $i | if $i > 0 then .[$i - 1].tagName else "" end' <<<"${releases}")"
-    published="$(jq -r --arg tag "${tag}" '.[] | select(.tagName == $tag) | .createdAt[0:10]' <<<"${releases}")"
+    published="$(jq -r --arg tag "${tag}" '.[] | select(.tagName == $tag) | .shippedAt[0:10]' <<<"${releases}")"
     echo
     echo "#### ${tag} (${published}), https://github.com/${owner}/${repo}/releases/tag/${tag}"
     if [[ -z "${prev}" ]]; then
